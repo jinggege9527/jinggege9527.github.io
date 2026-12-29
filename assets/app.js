@@ -235,8 +235,12 @@
             returnFocus: true,
             loop: true,
             paddingFn: () => ({ top: 68, bottom: 68, left: 20, right: 20 }),
-            secondaryZoomLevel: 2,
-            maxZoomLevel: 4,
+            secondaryZoomLevel: 1.75,
+            maxZoomLevel: 2.5,
+            arrowPrevSVG: '<svg aria-hidden="true" class="pswp__icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+            arrowNextSVG: '<svg aria-hidden="true" class="pswp__icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+            closeSVG: '<svg aria-hidden="true" class="pswp__icn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+            zoomSVG: '<svg aria-hidden="true" class="pswp__icn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
             getThumbBoundsFn: function (index) {
               const target = dataSource[index];
               const el = target && target.element;
