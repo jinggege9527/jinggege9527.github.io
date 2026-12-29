@@ -383,325 +383,151 @@
       .skel-card { border-radius: 12px; }
     }
 
-    /* 旧版浏览器 / CDN 不可用 / 无 JS 兜底面板（纯 HTML+CSS，IE11 Flex 兜底 + 现代 Grid 增强，直接展示真实缩略图） */
+    /* 旧版浏览器 / CDN 不可用 / 无 JS 升级引导页（Apple 极简风，IE11 安全兼容） */
     .fallback-panel {
       display: none;
       min-height: 100vh;
+      padding: 48px 24px;
       background: #ffffff;
-      background: var(--bg);
       color: #1d1d1f;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-      padding-bottom: 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+      -webkit-box-pack: center;
+      -ms-flex-pack: center;
+      justify-content: center;
     }
     html.legacy-mode .fallback-panel,
-    html.cdn-failed .fallback-panel { display: block; }
+    html.cdn-failed .fallback-panel {
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+    }
     html.legacy-mode #app,
     html.cdn-failed #app { display: none; }
 
-    .fb-nav {
-      height: 48px;
-      border-bottom: 1px solid #e5e5ea;
-      border-bottom-color: var(--divider);
-      background: #ffffff;
-      background: var(--nav-bg-solid);
-    }
-    .fb-nav-inner {
-      max-width: 1440px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -webkit-box-align: center;
-      -ms-flex-align: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-      justify-content: space-between;
-    }
-    .fb-brand {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: inherit;
-      text-decoration: none;
-    }
-    .fb-nav-meta {
-      font-size: 12px;
-      color: #6e6e73;
-    }
-    .fb-badge-mode {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #f5f5f7;
-      color: #1d1d1f;
-      font-size: 11.5px;
-      font-weight: 500;
-      margin-right: 10px;
-    }
-    .fb-retry {
-      display: inline-block;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: #0071e3;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 500;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .fb-retry:hover { background: #0077ed; }
-
-    .fb-main {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 24px 24px 0;
-    }
-    .fb-notice {
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      border-radius: 14px;
-      background: #f5f5f7;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -webkit-box-align: center;
-      -ms-flex-align: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .fb-notice-title {
-      margin: 0 0 2px;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-    .fb-notice-desc {
-      margin: 0;
-      font-size: 13px;
-      color: #6e6e73;
-      line-height: 1.5;
-    }
-    .fb-hero {
-      display: block;
-      position: relative;
-      margin-bottom: 28px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #1c1c1e;
-      text-decoration: none;
-      color: #ffffff;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-    }
-    .fb-hero img {
-      display: block;
+    .fb-card-wrap {
       width: 100%;
-      height: 380px;
-      object-fit: cover;
+      max-width: 560px;
+      text-align: center;
     }
-    .fb-hero-cap {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 28px 24px 20px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
+    .fb-emblem {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 24px;
+      border-radius: 16px;
+      background: #f5f5f7;
+      border: 1px solid rgba(0, 0, 0, 0.06);
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
-      -webkit-box-align: end;
-      -ms-flex-align: end;
-      align-items: flex-end;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-      justify-content: space-between;
-      gap: 12px;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+      -webkit-box-pack: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      color: #1d1d1f;
     }
-    .fb-hero-title {
-      font-size: 28px;
+    .fb-title {
+      margin: 0 0 12px;
+      font-size: 30px;
       font-weight: 600;
+      line-height: 1.22;
       letter-spacing: -0.025em;
-      line-height: 1.1;
     }
-    .fb-hero-sub {
-      margin-top: 4px;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.85);
+    .fb-desc {
+      margin: 0 auto 32px;
+      max-width: 500px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #6e6e73;
     }
-    .fb-hero-btn {
-      display: inline-block;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: #0071e3;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .fb-sec-title {
-      margin: 0 0 14px;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-    .fb-sec-title span {
-      margin-left: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #86868b;
-    }
-
-    /* IE11 友好 Flex 布局（无 CSS Grid 时自动回退为整齐 3 列） */
-    .fb-grid {
+    .fb-browsers {
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
       -ms-flex-wrap: wrap;
       flex-wrap: wrap;
-      margin: -9px;
+      -webkit-box-pack: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      margin: -6px;
       padding: 0;
       list-style: none;
     }
-    .fb-item {
-      width: 33.3333%;
-      padding: 9px;
+    .fb-browser-item {
+      width: 25%;
+      padding: 6px;
     }
-    @supports (display: grid) {
-      .fb-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-        margin: 0;
-      }
-      .fb-item {
-        width: auto;
-        padding: 0;
-      }
-    }
-
-    .fb-card {
+    .fb-browser {
       display: block;
+      padding: 18px 8px 15px;
       border-radius: 16px;
-      overflow: hidden;
       background: #f5f5f7;
       border: 1px solid rgba(0, 0, 0, 0.05);
       color: #1d1d1f;
       text-decoration: none;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
-    .fb-card:hover {
+    .fb-browser:hover {
+      background: #ececf0;
+      border-color: rgba(0, 0, 0, 0.1);
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.1);
     }
-    .fb-thumb {
-      position: relative;
-      width: 100%;
-      padding-top: 62.5%;
-      overflow: hidden;
-      background: #e8e8ed;
-    }
-    .fb-thumb img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .fb-browser-icon {
       display: block;
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 10px;
+      color: #1d1d1f;
     }
-    .fb-meta {
-      padding: 10px 14px;
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -webkit-box-align: center;
-      -ms-flex-align: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-    .fb-no { font-weight: 600; margin-right: 8px; }
-    .fb-res { color: #6e6e73; font-size: 12px; }
-    .fb-tag {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(0, 113, 227, 0.1);
-      color: #0071e3;
-      font-size: 11px;
+    .fb-browser-name {
+      display: block;
+      font-size: 13.5px;
       font-weight: 600;
-      white-space: nowrap;
+      letter-spacing: -0.01em;
     }
-    .fb-tag-8k {
-      background: rgba(29, 29, 31, 0.9);
-      color: #ffffff;
+    .fb-browser-act {
+      display: block;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #0071e3;
     }
-
-    .fb-footer {
-      max-width: 1440px;
-      margin: 36px auto 0;
-      padding: 18px 24px 0;
-      border-top: 1px solid #e5e5ea;
-      font-size: 12px;
+    .fb-foot {
+      margin-top: 32px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+      font-size: 13px;
+      line-height: 1.6;
       color: #86868b;
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-      justify-content: space-between;
     }
-    .fb-footer a { color: #6e6e73; text-decoration: none; }
-    .fb-footer a:hover { text-decoration: underline; }
+    .fb-foot a {
+      color: #0071e3;
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 6px;
+    }
+    .fb-foot a:hover { text-decoration: underline; }
 
     /* 深色模式适配 */
     html[data-theme="dark"] .fallback-panel { background: #000000; color: #f5f5f7; }
-    html[data-theme="dark"] .fb-nav { background: #161617; border-bottom-color: rgba(255, 255, 255, 0.12); }
-    html[data-theme="dark"] .fb-badge-mode { background: #2c2c2e; color: #f5f5f7; }
-    html[data-theme="dark"] .fb-notice { background: #161617; border-color: rgba(255, 255, 255, 0.08); }
-    html[data-theme="dark"] .fb-notice-desc { color: #a1a1a6; }
-    html[data-theme="dark"] .fb-card { background: #161617; border-color: rgba(255, 255, 255, 0.08); color: #f5f5f7; }
-    html[data-theme="dark"] .fb-thumb { background: #242426; }
-    html[data-theme="dark"] .fb-res { color: #a1a1a6; }
-    html[data-theme="dark"] .fb-tag { background: rgba(41, 151, 255, 0.18); color: #2997ff; }
-    html[data-theme="dark"] .fb-tag-8k { background: #f5f5f7; color: #1d1d1f; }
-    html[data-theme="dark"] .fb-footer { border-top-color: rgba(255, 255, 255, 0.12); }
-    html[data-theme="dark"] .fb-footer a { color: #a1a1a6; }
+    html[data-theme="dark"] .fb-emblem { background: #161617; border-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; }
+    html[data-theme="dark"] .fb-desc { color: #a1a1a6; }
+    html[data-theme="dark"] .fb-browser { background: #161617; border-color: rgba(255, 255, 255, 0.08); color: #f5f5f7; }
+    html[data-theme="dark"] .fb-browser:hover { background: #222225; border-color: rgba(255, 255, 255, 0.16); }
+    html[data-theme="dark"] .fb-browser-icon { color: #f5f5f7; }
+    html[data-theme="dark"] .fb-browser-act { color: #2997ff; }
+    html[data-theme="dark"] .fb-foot { border-top-color: rgba(255, 255, 255, 0.1); color: #86868b; }
+    html[data-theme="dark"] .fb-foot a { color: #2997ff; }
 
-    @media (max-width: 1024px) {
-      .fb-item { width: 50%; }
-      @supports (display: grid) {
-        .fb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      }
-      .fb-hero img { height: 280px; }
-    }
-    @media (max-width: 560px) {
-      .fb-nav-inner, .fb-main, .fb-footer { padding-left: 14px; padding-right: 14px; }
-      .fb-main { padding-top: 16px; }
-      .fb-notice { flex-direction: column; align-items: flex-start; padding: 12px 14px; gap: 10px; }
-      .fb-hero { border-radius: 14px; margin-bottom: 20px; }
-      .fb-hero img { height: 210px; }
-      .fb-hero-cap { padding: 18px 14px 14px; }
-      .fb-hero-title { font-size: 22px; }
-      .fb-item { width: 50%; padding: 5px; }
-      .fb-grid { margin: -5px; }
-      @supports (display: grid) {
-        .fb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
-        .fb-item { padding: 0; }
-      }
-      .fb-card { border-radius: 12px; }
-      .fb-meta { padding: 8px 10px; font-size: 11.5px; }
-      .fb-res { display: none; }
+    @media (max-width: 520px) {
+      .fallback-panel { padding: 36px 20px; }
+      .fb-title { font-size: 24px; }
+      .fb-desc { font-size: 14px; margin-bottom: 24px; }
+      .fb-browser-item { width: 50%; }
+      .fb-browser { padding: 16px 10px 14px; border-radius: 14px; }
     }
 
     button, input, select { font: inherit; color: inherit; }
@@ -1375,82 +1201,76 @@
     </div>
   </div>
 
-  <!-- 无 JS / IE11 / CDN 失败兜底面板（纯 HTML+CSS 真实画廊浏览） -->
-  <div class="fallback-panel" id="fallback">
-    <div class="fb-nav">
-      <div class="fb-nav-inner">
-        <a class="fb-brand" href="./">画廊</a>
-        <div class="fb-nav-meta">
-          <span class="fb-badge-mode" style="margin-right:0;">兼容模式</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="fb-main">
-      <div class="fb-notice">
-        <div>
-          <h1 class="fb-notice-title">已切换至兼容浏览模式</h1>
-          <p class="fb-notice-desc">当前浏览器不支持现代脚本特性或脚本资源暂未加载。仍可完整浏览全部壁纸，点击任意图片即可新标签页打开无损原图。</p>
-        </div>
-        <a class="fb-retry" href="./">尝试标准模式</a>
+  <!-- 不兼容浏览器 / 无 JS / 脚本异常引导页 -->
+  <div class="fallback-panel" id="fallback" role="region" aria-label="浏览器兼容性提示">
+    <div class="fb-card-wrap">
+      <div class="fb-emblem" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="4" width="19" height="16" rx="3"/>
+          <line x1="2.5" y1="9" x2="21.5" y2="9"/>
+          <circle cx="6" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+          <circle cx="8.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+          <path d="M12 12.2v4.6M9.7 14.5l2.3-2.3 2.3 2.3"/>
+        </svg>
       </div>
 
-      <a class="fb-hero" href="./imgs/8.jpg" target="_blank" rel="noopener">
-        <picture>
-          <source type="image/webp" srcset="./thumbs/8-hero.webp">
-          <img src="./imgs/8.jpg" alt="08 · 8K 原图" loading="lazy">
-        </picture>
-        <div class="fb-hero-cap">
-          <div>
-            <div class="fb-hero-title">8K</div>
-            <div class="fb-hero-sub">08 · 7680 × 4320</div>
-          </div>
-          <span class="fb-hero-btn">查看原图</span>
-        </div>
-      </a>
+      <h1 class="fb-title">请更新浏览器以继续浏览</h1>
+      <p class="fb-desc">当前浏览器版本过旧，无法完整呈现高清画廊与流畅缩放体验。<br class="hide-xs">推荐使用以下浏览器的最新版本访问。</p>
 
-      <h2 class="fb-sec-title">全部<span>32</span></h2>
-      <ul class="fb-grid" id="fallback-links">
-        <li class="fb-item"><a class="fb-card" href="./imgs/1.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/1.webp"><img src="./imgs/1.jpg" alt="01" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">01</span><span class="fb-res">2880 × 1800</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/2.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/2.webp"><img src="./imgs/2.jpg" alt="02" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">02</span><span class="fb-res">2560 × 1080</span></span><span class="fb-tag">21:9</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/3.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/3.webp"><img src="./imgs/3.jpg" alt="03" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">03</span><span class="fb-res">1920 × 1200</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/4.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/4.webp"><img src="./imgs/4.jpg" alt="04" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">04</span><span class="fb-res">2092 × 1081</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/5.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/5.webp"><img src="./imgs/5.jpg" alt="05" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">05</span><span class="fb-res">1920 × 1200</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/6.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/6.webp"><img src="./imgs/6.jpg" alt="06" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">06</span><span class="fb-res">1800 × 810</span></span><span class="fb-tag">21:9</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/7.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/7.webp"><img src="./imgs/7.jpg" alt="07" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">07</span><span class="fb-res">3840 × 2160</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/9.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/9.webp"><img src="./imgs/9.jpg" alt="09" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">09</span><span class="fb-res">3840 × 2160</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/10.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/10.webp"><img src="./imgs/10.jpg" alt="10" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">10</span><span class="fb-res">4474 × 2517</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/11.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/11.webp"><img src="./imgs/11.jpg" alt="11" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">11</span><span class="fb-res">3840 × 2160</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/12.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/12.webp"><img src="./imgs/12.jpg" alt="12" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">12</span><span class="fb-res">2560 × 1080</span></span><span class="fb-tag">21:9</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/13.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/13.webp"><img src="./imgs/13.jpg" alt="13" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">13</span><span class="fb-res">1920 × 1080</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/14.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/14.webp"><img src="./imgs/14.jpg" alt="14" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">14</span><span class="fb-res">1920 × 1200</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/15.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/15.webp"><img src="./imgs/15.jpg" alt="15" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">15</span><span class="fb-res">1600 × 1067</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/16.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/16.webp"><img src="./imgs/16.jpg" alt="16" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">16</span><span class="fb-res">5120 × 2880</span></span><span class="fb-tag fb-tag-8k">5K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/17.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/17.webp"><img src="./imgs/17.jpg" alt="17" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">17</span><span class="fb-res">3840 × 2160</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/18.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/18.webp"><img src="./imgs/18.jpg" alt="18" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">18</span><span class="fb-res">2560 × 1600</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/19.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/19.webp"><img src="./imgs/19.jpg" alt="19" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">19</span><span class="fb-res">1850 × 850</span></span><span class="fb-tag">21:9</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/20.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/20.webp"><img src="./imgs/20.jpg" alt="20" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">20</span><span class="fb-res">2560 × 1080</span></span><span class="fb-tag">21:9</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/21.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/21.webp"><img src="./imgs/21.jpg" alt="21" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">21</span><span class="fb-res">2400 × 1560</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/22.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/22.webp"><img src="./imgs/22.jpg" alt="22" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">22</span><span class="fb-res">3689 × 2193</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/23.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/23.webp"><img src="./imgs/23.jpg" alt="23" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">23</span><span class="fb-res">2400 × 1560</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/24.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/24.webp"><img src="./imgs/24.jpg" alt="24" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">24</span><span class="fb-res">4000 × 2566</span></span><span class="fb-tag">4K</span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/25.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/25.webp"><img src="./imgs/25.jpg" alt="25" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">25</span><span class="fb-res">1920 × 1175</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/26.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/26.webp"><img src="./imgs/26.jpg" alt="26" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">26</span><span class="fb-res">1920 × 1038</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/27.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/27.webp"><img src="./imgs/27.jpg" alt="27" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">27</span><span class="fb-res">1920 × 1038</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/28.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/28.webp"><img src="./imgs/28.jpg" alt="28" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">28</span><span class="fb-res">2400 × 1317</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/29.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/29.webp"><img src="./imgs/29.jpg" alt="29" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">29</span><span class="fb-res">3615 × 2549</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/30.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/30.webp"><img src="./imgs/30.jpg" alt="30" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">30</span><span class="fb-res">2336 × 1338</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/31.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/31.webp"><img src="./imgs/31.jpg" alt="31" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">31</span><span class="fb-res">1777 × 1095</span></span></div></a></li>
-        <li class="fb-item"><a class="fb-card" href="./imgs/32.jpg" target="_blank" rel="noopener"><div class="fb-thumb"><picture><source type="image/webp" srcset="./thumbs/32.webp"><img src="./imgs/32.jpg" alt="32" loading="lazy"></picture></div><div class="fb-meta"><span><span class="fb-no">32</span><span class="fb-res">4096 × 2556</span></span><span class="fb-tag">4K</span></div></a></li>
+      <ul class="fb-browsers">
+        <li class="fb-browser-item">
+          <a class="fb-browser" href="https://www.google.com/chrome/" target="_blank" rel="noopener">
+            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/>
+              <circle cx="12" cy="12" r="3.8"/>
+              <line x1="12" y1="8.2" x2="20.7" y2="8.2"/>
+              <line x1="8.7" y1="13.9" x2="4.4" y2="6.4"/>
+              <line x1="15.3" y1="13.9" x2="10.9" y2="21.4"/>
+            </svg>
+            <span class="fb-browser-name">Chrome</span>
+            <span class="fb-browser-act">获取</span>
+          </a>
+        </li>
+        <li class="fb-browser-item">
+          <a class="fb-browser" href="https://www.microsoft.com/edge" target="_blank" rel="noopener">
+            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-4.8-7.95"/>
+              <path d="M12.5 21A7.5 7.5 0 0 1 12 6c4.2 0 7.2 2.4 8 6.1"/>
+              <circle cx="12" cy="12.5" r="3"/>
+            </svg>
+            <span class="fb-browser-name">Edge</span>
+            <span class="fb-browser-act">获取</span>
+          </a>
+        </li>
+        <li class="fb-browser-item">
+          <a class="fb-browser" href="https://www.apple.com/safari/" target="_blank" rel="noopener">
+            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/>
+              <polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4 15.8 8.2"/>
+            </svg>
+            <span class="fb-browser-name">Safari</span>
+            <span class="fb-browser-act">前往</span>
+          </a>
+        </li>
+        <li class="fb-browser-item">
+          <a class="fb-browser" href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">
+            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5"/>
+              <path d="M19.5 4.8a6 6 0 0 0-8.6 8.3"/>
+              <circle cx="12" cy="12" r="3.2"/>
+            </svg>
+            <span class="fb-browser-name">Firefox</span>
+            <span class="fb-browser-act">获取</span>
+          </a>
+        </li>
       </ul>
-    </div>
 
-    <div class="fb-footer">
-      <span>画廊 · 32</span>
-      <a href="https://github.com/jinggege9527/jinggege9527.github.io" target="_blank" rel="noopener">GitHub</a>
+      <div class="fb-foot">
+        若你已使用现代浏览器，请确认已启用 JavaScript 或稍后<a href="./">重新加载</a>
+      </div>
     </div>
   </div>
-  <noscript><style>.page-skeleton{display:none!important}.fallback-panel{display:block}#app{display:none}</style></noscript>
+  <noscript><style>.page-skeleton{display:none!important}.fallback-panel{display:-webkit-box!important;display:-ms-flexbox!important;display:flex!important}#app{display:none}</style></noscript>
 
   <div id="app" v-cloak>
     <header class="globalnav">
