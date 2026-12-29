@@ -12,7 +12,20 @@
   <!-- CDN 预连接 & LCP 首图预加载 -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.loli.net" crossorigin>
+  <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="./thumbs/1.webp" fetchpriority="high">
+
+  <!-- 异步非阻塞加载精配字体（零阻塞首屏渲染，display=swap + unicode-range 按需切片） -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  >
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&display=swap">
+  </noscript>
 
   <!-- 预置材质：默认严格跟随系统深浅色（暗色→暗房颗粒，浅色→哑光纸本），防闪烁 -->
   <script>
@@ -37,40 +50,42 @@
        ========================================================== */
     :root,
     html[data-material="grain"] {
-      --bg: #121216;
-      --bg-bar: rgba(18, 18, 22, 0.86);
-      --surface: #18181e;
-      --surface-hover: #1e1e26;
-      --line: #2a2a34;
-      --line-strong: #464656;
-      --ink: #eeedf0;
-      --ink-2: #9897a3;
-      --ink-3: #5f5e6a;
-      --accent: #e7c9a1;
+      --bg: #111115;
+      --bg-bar: rgba(17, 17, 21, 0.88);
+      --surface: #18181f;
+      --surface-hover: #1f1f28;
+      --line: #292934;
+      --line-strong: #494959;
+      --edge-ring: rgba(255, 255, 255, 0.08);
+      --ink: #f1f0f3;
+      --ink-2: #a3a2b0;
+      --ink-3: #6c6b78;
+      --accent: #e6c79c;
       --grain-opacity: 0.14;
-      --frame-bg: #18181e;
+      --frame-bg: #18181f;
       --ambient-strength: 0.18;
-      --bar-blur: 12px;
+      --bar-blur: 14px;
       --radius: 3px;
-      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      --sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       color-scheme: dark;
     }
 
     html[data-material="matte"] {
-      --bg: #f2eee7;
-      --bg-bar: #f2eee7;
-      --surface: #ece7de;
-      --surface-hover: #e5dfd4;
-      --line: #d2cdc2;
-      --line-strong: #a7a093;
-      --ink: #1a1916;
-      --ink-2: #625e55;
-      --ink-3: #8d877b;
-      --accent: #1a1916;
-      --grain-opacity: 0.04;
-      --frame-bg: #e6e0d5;
+      --bg: #f3efe8;
+      --bg-bar: #f3efe8;
+      --surface: #ebe6dc;
+      --surface-hover: #e3ddd1;
+      --line: #cbc4b6;
+      --line-strong: #968e7f;
+      --edge-ring: rgba(26, 25, 22, 0.08);
+      --ink: #171613;
+      --ink-2: #504c44;
+      --ink-3: #7d776b;
+      --accent: #7a4e2d;
+      --grain-opacity: 0.035;
+      --frame-bg: #e5dfd3;
       --ambient-strength: 0;
       --bar-blur: 0px;
       color-scheme: light;
@@ -89,9 +104,11 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.5;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
       position: relative;
       transition: background-color 0.25s ease, color 0.25s ease;
@@ -147,19 +164,19 @@
 
     .masthead-inner {
       max-width: 1560px;
-      height: 56px;
+      height: 64px;
       margin: 0 auto;
       padding: 0 clamp(16px, 3vw, 40px);
       display: grid;
       grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 24px;
+      gap: 28px;
     }
 
     .wordmark {
       display: inline-flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 9px;
       color: var(--ink);
       text-decoration: none;
       white-space: nowrap;
@@ -167,26 +184,28 @@
 
     .wordmark-main {
       font-family: var(--serif);
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      font-optical-sizing: auto;
+      line-height: 1;
     }
 
     .wordmark-idx {
       font-family: var(--mono);
       font-size: 11px;
+      font-weight: 500;
       color: var(--ink-3);
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
     }
 
-    /* 导航筛选（无气泡圆角，仅底线指示） */
+    /* 导航筛选（无气泡圆角，仅清晰 1.5px 底线指示） */
     .nav-tabs {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 26px;
       height: 100%;
       overflow-x: auto;
       scrollbar-width: none;
@@ -195,19 +214,20 @@
 
     .nav-tab {
       position: relative;
-      height: 56px;
+      height: 64px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       color: var(--ink-2);
-      font-size: 12.5px;
-      letter-spacing: 0.03em;
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       white-space: nowrap;
       transition: color 0.18s ease;
     }
 
     .nav-tab:hover { color: var(--ink); }
-    .nav-tab.active { color: var(--ink); font-weight: 500; }
+    .nav-tab.active { color: var(--ink); font-weight: 600; }
 
     .nav-tab.active::after {
       content: "";
@@ -215,13 +235,13 @@
       left: 0;
       right: 0;
       bottom: -1px;
-      height: 1px;
+      height: 1.5px;
       background: var(--ink);
     }
 
     .nav-count {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--ink-3);
       font-variant-numeric: tabular-nums;
     }
@@ -231,34 +251,38 @@
     .mast-tools {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
     }
 
     .find-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
+      gap: 6px;
       border-bottom: 1px solid var(--line);
       transition: border-color 0.18s ease;
     }
     .find-wrap:focus-within { border-color: var(--ink); }
+    .find-icon {
+      color: var(--ink-3);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
 
     .find-input {
-      width: 118px;
-      height: 28px;
+      width: 132px;
+      height: 30px;
       padding: 0 18px 0 0;
       border: 0;
       background: transparent;
-      font-family: var(--mono);
-      font-size: 11.5px;
+      font-family: var(--sans);
+      font-size: 12.5px;
       color: var(--ink);
       outline: none;
     }
     .find-input::placeholder {
       color: var(--ink-3);
-      font-family: var(--sans);
-      font-size: 11.5px;
-      letter-spacing: 0.02em;
+      font-size: 12.5px;
     }
 
     .find-clear {
@@ -272,11 +296,11 @@
     .find-clear:hover { color: var(--ink); }
 
     .text-ctrl {
-      height: 28px;
+      height: 30px;
       padding: 0;
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--ink-2);
-      letter-spacing: 0.02em;
       white-space: nowrap;
       transition: color 0.16s ease;
     }
@@ -284,7 +308,7 @@
 
     .sep {
       width: 1px;
-      height: 12px;
+      height: 13px;
       background: var(--line);
       flex-shrink: 0;
     }
@@ -293,7 +317,8 @@
       border: 0;
       background: transparent;
       color: var(--ink-2);
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
       outline: none;
       padding-right: 2px;
@@ -386,6 +411,16 @@
       transition: border-color 0.25s ease;
     }
 
+    /* 光学内描边：让亮天空与暗阴影在画布上都有锐利边缘 */
+    .plate-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--edge-ring);
+      pointer-events: none;
+    }
+
     .plate:hover .plate-media,
     .plate:focus-visible .plate-media {
       border-color: var(--line-strong);
@@ -417,8 +452,9 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding: 9px 1px 0;
-      min-height: 28px;
+      padding: 11px 2px 0;
+      min-height: 30px;
+      flex-shrink: 0;
     }
 
     .cap-left {
@@ -430,10 +466,11 @@
 
     .cap-no {
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-3);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-2);
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
     }
 
     .plate:hover .cap-no { color: var(--ink); }
@@ -446,8 +483,9 @@
 
     .cap-tier {
       font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
       color: var(--accent);
       text-transform: uppercase;
     }
@@ -455,18 +493,19 @@
     .cap-right {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 12px;
       flex-shrink: 0;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--ink-3);
       font-variant-numeric: tabular-nums;
     }
 
     .cap-action {
-      color: var(--ink-2);
+      color: var(--ink);
       font-family: var(--sans);
-      font-size: 11px;
+      font-size: 11.5px;
+      font-weight: 500;
       opacity: 0;
       transition: opacity 0.16s ease, color 0.16s ease;
     }
@@ -787,6 +826,9 @@
 
         <div class="mast-tools">
           <label class="find-wrap" aria-label="检索壁纸">
+            <svg class="find-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
             <input
               ref="searchEl"
               class="find-input"
@@ -889,7 +931,7 @@
             </div>
             <div class="cap-right">
               <button type="button" class="cap-action" @click.stop="copyUrl(item)">复制直链</button>
-              <span>{{ item.w }}×{{ item.h }}</span>
+              <span>{{ item.w }} × {{ item.h }}</span>
             </div>
           </figcaption>
         </figure>
