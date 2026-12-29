@@ -14,7 +14,26 @@
       const sortBy = ref('asc');
       const shuffleSeed = ref(1);
       const viewMode = ref(readStore('gallery-view', 'grid'));
-      const material = ref(document.documentElement.getAttribute('data-material') || 'grain');
+      const savedMode = readStore('gallery-material-mode', 'auto');
+      const materialMode = ref(savedMode === 'grain' || savedMode === 'matte' ? savedMode : 'auto');
+      const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const systemPrefersDark = ref(mediaQuery ? mediaQuery.matches : false);
+      const material = computed(() =>
+        materialMode.value === 'auto'
+          ? (systemPrefersDark.value ? 'grain' : 'matte')
+          : materialMode.value
+      );
+      const materialLabel = computed(() => {
+        if (materialMode.value === 'auto') return '自动';
+        return materialMode.value === 'grain' ? '暗房' : '纸本';
+      });
+      const materialTooltip = computed(() => {
+        if (materialMode.value === 'auto') {
+          return `当前跟随系统（${material.value === 'grain' ? '深色暗房' : '浅色纸本'}），点击切换为浅色纸本`;
+        }
+        if (materialMode.value === 'matte') return '当前锁定浅色纸本，点击切换为深色暗房';
+        return '当前锁定深色暗房，点击恢复跟随系统';
+      });
       const hoverColor = ref('');
       const searchEl = ref(null);
       const loadedIds = reactive({});
@@ -113,11 +132,27 @@
         writeStore('gallery-view', mode);
       }
 
-      function toggleMaterial() {
-        const next = material.value === 'grain' ? 'matte' : 'grain';
-        material.value = next;
-        document.documentElement.setAttribute('data-material', next);
-        writeStore('gallery-material', next);
+      function applyMaterialAttr() {
+        document.documentElement.setAttribute('data-material', material.value);
+      }
+
+      function onSystemThemeChange(e) {
+        systemPrefersDark.value = e.matches;
+      }
+
+      watch(material, () => {
+        applyMaterialAttr();
+      }, { immediate: true });
+
+      function cycleMaterialMode() {
+        const order = ['auto', 'matte', 'grain'];
+        const next = order[(order.indexOf(materialMode.value) + 1) % order.length];
+        materialMode.value = next;
+        writeStore('gallery-material-mode', next);
+        const msg = next === 'auto'
+          ? `已跟随系统（${material.value === 'grain' ? '深色暗房' : '浅色纸本'}）`
+          : (next === 'matte' ? '已切换为浅色哑光纸本' : '已切换为深色暗房颗粒');
+        showToast(msg);
       }
 
       function reshuffle() {
@@ -261,10 +296,18 @@
 
       onMounted(() => {
         window.addEventListener('keydown', onKeydown);
+        if (mediaQuery) {
+          if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemThemeChange);
+          else if (mediaQuery.addListener) mediaQuery.addListener(onSystemThemeChange);
+        }
       });
 
       onUnmounted(() => {
         window.removeEventListener('keydown', onKeydown);
+        if (mediaQuery) {
+          if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', onSystemThemeChange);
+          else if (mediaQuery.removeListener) mediaQuery.removeListener(onSystemThemeChange);
+        }
         document.body.style.overflow = '';
       });
 
@@ -275,6 +318,9 @@
         sortBy,
         viewMode,
         material,
+        materialMode,
+        materialLabel,
+        materialTooltip,
         hoverColor,
         activeWash,
         searchEl,
@@ -294,7 +340,7 @@
         formatSize,
         markLoaded,
         setView,
-        toggleMaterial,
+        cycleMaterialMode,
         reshuffle,
         resetFilters,
         copyUrl,
