@@ -14,7 +14,9 @@
       const sortBy = ref('asc');
       const shuffleSeed = ref(1);
       const viewMode = ref(readStore('gallery-view', 'grid'));
-      const theme = ref(document.documentElement.getAttribute('data-theme') || 'light');
+      const material = ref(document.documentElement.getAttribute('data-material') || 'grain');
+      const hoverColor = ref('');
+      const searchEl = ref(null);
       const loadedIds = reactive({});
       const activeIndex = ref(-1);
       const zoomed = ref(false);
@@ -22,6 +24,8 @@
       const toast = ref('');
       let toastTimer = null;
       let origLoader = null;
+
+      const activeWash = computed(() => hoverColor.value || '#7c6d5f');
 
       function readStore(key, fallback) {
         try {
@@ -43,10 +47,14 @@
 
       const filters = computed(() => [
         { key: 'all', label: '全部', count: items.length },
-        { key: '4k', label: '4K+ 超高清', count: items.filter((i) => i.is4k).length },
-        { key: 'uw', label: '超宽 21:9', count: items.filter((i) => i.isUltrawide).length },
-        { key: 'std', label: '标准宽屏', count: items.filter((i) => !i.is4k && !i.isUltrawide).length },
+        { key: '4k', label: '4K+', count: items.filter((i) => i.is4k).length },
+        { key: 'uw', label: '21:9', count: items.filter((i) => i.isUltrawide).length },
+        { key: 'std', label: '宽屏', count: items.filter((i) => !i.is4k && !i.isUltrawide).length },
       ]);
+
+      function isFeatured(idx) {
+        return idx === 0 && !query.value && activeFilter.value === 'all' && sortBy.value === 'asc' && filteredItems.value.length > 3;
+      }
 
       function seededScore(id, seed) {
         let x = Math.imul(id ^ (seed * 2654435761), 1597334677);
@@ -105,11 +113,11 @@
         writeStore('gallery-view', mode);
       }
 
-      function toggleTheme() {
-        const next = theme.value === 'dark' ? 'light' : 'dark';
-        theme.value = next;
-        document.documentElement.setAttribute('data-theme', next);
-        writeStore('gallery-theme', next);
+      function toggleMaterial() {
+        const next = material.value === 'grain' ? 'matte' : 'grain';
+        material.value = next;
+        document.documentElement.setAttribute('data-material', next);
+        writeStore('gallery-material', next);
       }
 
       function reshuffle() {
@@ -237,7 +245,13 @@
       });
 
       function onKeydown(e) {
-        if (!activeItem.value) return;
+        if (!activeItem.value) {
+          if (e.key === '/' && document.activeElement !== searchEl.value) {
+            e.preventDefault();
+            if (searchEl.value) searchEl.value.focus();
+          }
+          return;
+        }
         if (e.key === 'Escape') closeLightbox();
         else if (e.key === 'ArrowRight') step(1);
         else if (e.key === 'ArrowLeft') step(-1);
@@ -260,7 +274,11 @@
         activeFilter,
         sortBy,
         viewMode,
-        theme,
+        material,
+        hoverColor,
+        activeWash,
+        searchEl,
+        isFeatured,
         loadedIds,
         activeIndex,
         activeItem,
@@ -276,7 +294,7 @@
         formatSize,
         markLoaded,
         setView,
-        toggleTheme,
+        toggleMaterial,
         reshuffle,
         resetFilters,
         copyUrl,
