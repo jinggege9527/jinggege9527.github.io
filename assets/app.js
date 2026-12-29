@@ -4,34 +4,34 @@
   const RAW_ITEMS = [{"id":1,"name":"1.jpg","src":"./imgs/1.jpg","thumb":"./thumbs/1.webp","w":2880,"h":1800,"tw":640,"th":400,"size":868924,"thumbSize":26504,"fmt":"JPEG","color":"#545062","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":2,"name":"2.jpg","src":"./imgs/2.jpg","thumb":"./thumbs/2.webp","w":2560,"h":1080,"tw":640,"th":270,"size":1518448,"thumbSize":34300,"fmt":"JPEG","color":"#61745c","ratioLabel":"21:9","badge":"21:9","badgeClass":"tier-uw","is4k":false,"isUltrawide":true},{"id":3,"name":"3.jpg","src":"./imgs/3.jpg","thumb":"./thumbs/3.webp","w":1920,"h":1200,"tw":640,"th":400,"size":634600,"thumbSize":46534,"fmt":"JPEG","color":"#5090be","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":4,"name":"4.jpg","src":"./imgs/4.jpg","thumb":"./thumbs/4.webp","w":2092,"h":1081,"tw":640,"th":331,"size":1500608,"thumbSize":32470,"fmt":"JPEG","color":"#62594e","ratioLabel":"2:1","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":5,"name":"5.jpg","src":"./imgs/5.jpg","thumb":"./thumbs/5.webp","w":1920,"h":1200,"tw":640,"th":400,"size":1721931,"thumbSize":29848,"fmt":"JPEG","color":"#8e6d62","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":6,"name":"6.jpg","src":"./imgs/6.jpg","thumb":"./thumbs/6.webp","w":1800,"h":810,"tw":640,"th":288,"size":252544,"thumbSize":36986,"fmt":"JPEG","color":"#8e90a5","ratioLabel":"21:9","badge":"21:9","badgeClass":"tier-uw","is4k":false,"isUltrawide":true},{"id":7,"name":"7.jpg","src":"./imgs/7.jpg","thumb":"./thumbs/7.webp","w":3840,"h":2160,"tw":640,"th":360,"size":508752,"thumbSize":17550,"fmt":"JPEG","color":"#244757","ratioLabel":"16:9","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":8,"name":"8.jpg","src":"./imgs/8.jpg","thumb":"./thumbs/8.webp","w":7680,"h":4320,"tw":640,"th":360,"size":11720762,"thumbSize":49972,"fmt":"JPEG","color":"#a48771","ratioLabel":"16:9","badge":"8K","badgeClass":"tier-8k","is4k":true,"isUltrawide":false},{"id":9,"name":"9.jpg","src":"./imgs/9.jpg","thumb":"./thumbs/9.webp","w":3840,"h":2160,"tw":640,"th":360,"size":2446965,"thumbSize":50478,"fmt":"JPEG","color":"#4a5175","ratioLabel":"16:9","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":10,"name":"10.jpg","src":"./imgs/10.jpg","thumb":"./thumbs/10.webp","w":4474,"h":2517,"tw":640,"th":360,"size":4747501,"thumbSize":8110,"fmt":"JPEG","color":"#444448","ratioLabel":"16:9","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":11,"name":"11.jpg","src":"./imgs/11.jpg","thumb":"./thumbs/11.webp","w":3840,"h":2160,"tw":640,"th":360,"size":1154503,"thumbSize":17338,"fmt":"JPEG","color":"#a9a3a2","ratioLabel":"16:9","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":12,"name":"12.jpg","src":"./imgs/12.jpg","thumb":"./thumbs/12.webp","w":2560,"h":1080,"tw":640,"th":270,"size":580131,"thumbSize":33564,"fmt":"JPEG","color":"#455f7b","ratioLabel":"21:9","badge":"21:9","badgeClass":"tier-uw","is4k":false,"isUltrawide":true},{"id":13,"name":"13.jpg","src":"./imgs/13.jpg","thumb":"./thumbs/13.webp","w":1920,"h":1080,"tw":640,"th":360,"size":639024,"thumbSize":43512,"fmt":"JPEG","color":"#4d4d31","ratioLabel":"16:9","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":14,"name":"14.jpg","src":"./imgs/14.jpg","thumb":"./thumbs/14.webp","w":1920,"h":1200,"tw":640,"th":400,"size":1731669,"thumbSize":35294,"fmt":"JPEG","color":"#37515b","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":15,"name":"15.jpg","src":"./imgs/15.jpg","thumb":"./thumbs/15.webp","w":1600,"h":1067,"tw":640,"th":427,"size":1459489,"thumbSize":58540,"fmt":"JPEG","color":"#e4b5b4","ratioLabel":"3:2","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":16,"name":"16.jpg","src":"./imgs/16.jpg","thumb":"./thumbs/16.webp","w":5120,"h":2880,"tw":640,"th":360,"size":1738594,"thumbSize":41634,"fmt":"JPEG","color":"#c1c3c6","ratioLabel":"16:9","badge":"5K","badgeClass":"tier-5k","is4k":true,"isUltrawide":false},{"id":17,"name":"17.jpg","src":"./imgs/17.jpg","thumb":"./thumbs/17.webp","w":3840,"h":2160,"tw":640,"th":360,"size":902178,"thumbSize":14944,"fmt":"JPEG","color":"#4c5b78","ratioLabel":"16:9","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":18,"name":"18.jpg","src":"./imgs/18.jpg","thumb":"./thumbs/18.webp","w":2560,"h":1600,"tw":640,"th":400,"size":1301197,"thumbSize":53734,"fmt":"JPEG","color":"#8b7d88","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":19,"name":"19.jpg","src":"./imgs/19.jpg","thumb":"./thumbs/19.webp","w":1850,"h":850,"tw":640,"th":294,"size":1015159,"thumbSize":19664,"fmt":"JPEG","color":"#cabdba","ratioLabel":"21:9","badge":"21:9","badgeClass":"tier-uw","is4k":false,"isUltrawide":true},{"id":20,"name":"20.jpg","src":"./imgs/20.jpg","thumb":"./thumbs/20.webp","w":2560,"h":1080,"tw":640,"th":270,"size":927033,"thumbSize":32018,"fmt":"JPEG","color":"#1c3b65","ratioLabel":"21:9","badge":"21:9","badgeClass":"tier-uw","is4k":false,"isUltrawide":true},{"id":21,"name":"21.jpg","src":"./imgs/21.jpg","thumb":"./thumbs/21.webp","w":2400,"h":1560,"tw":640,"th":416,"size":2833773,"thumbSize":40074,"fmt":"JPEG","color":"#6d6b77","ratioLabel":"3:2","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":22,"name":"22.jpg","src":"./imgs/22.jpg","thumb":"./thumbs/22.webp","w":3689,"h":2193,"tw":640,"th":380,"size":2210448,"thumbSize":13604,"fmt":"JPEG","color":"#5d5a76","ratioLabel":"1.68:1","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":23,"name":"23.jpg","src":"./imgs/23.jpg","thumb":"./thumbs/23.webp","w":2400,"h":1560,"tw":640,"th":416,"size":2928501,"thumbSize":43036,"fmt":"JPEG","color":"#474d62","ratioLabel":"3:2","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":24,"name":"24.jpg","src":"./imgs/24.jpg","thumb":"./thumbs/24.webp","w":4000,"h":2566,"tw":640,"th":411,"size":5813383,"thumbSize":38914,"fmt":"JPEG","color":"#736963","ratioLabel":"16:10","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false},{"id":25,"name":"25.jpg","src":"./imgs/25.jpg","thumb":"./thumbs/25.webp","w":1920,"h":1175,"tw":640,"th":392,"size":1323891,"thumbSize":22946,"fmt":"JPEG","color":"#62535d","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":26,"name":"26.jpg","src":"./imgs/26.jpg","thumb":"./thumbs/26.webp","w":1920,"h":1038,"tw":640,"th":346,"size":147729,"thumbSize":17580,"fmt":"JPEG","color":"#626364","ratioLabel":"16:9","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":27,"name":"27.jpg","src":"./imgs/27.jpg","thumb":"./thumbs/27.webp","w":1920,"h":1038,"tw":640,"th":346,"size":99600,"thumbSize":10784,"fmt":"JPEG","color":"#837475","ratioLabel":"16:9","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":28,"name":"28.jpg","src":"./imgs/28.jpg","thumb":"./thumbs/28.webp","w":2400,"h":1317,"tw":640,"th":351,"size":1840714,"thumbSize":14572,"fmt":"JPEG","color":"#856f69","ratioLabel":"16:9","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":29,"name":"29.jpg","src":"./imgs/29.jpg","thumb":"./thumbs/29.webp","w":3615,"h":2549,"tw":640,"th":451,"size":8541320,"thumbSize":39418,"fmt":"JPEG","color":"#777471","ratioLabel":"1.42:1","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":30,"name":"30.jpg","src":"./imgs/30.jpg","thumb":"./thumbs/30.webp","w":2336,"h":1338,"tw":640,"th":367,"size":856153,"thumbSize":18672,"fmt":"JPEG","color":"#595d66","ratioLabel":"16:9","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":31,"name":"31.jpg","src":"./imgs/31.jpg","thumb":"./thumbs/31.webp","w":1777,"h":1095,"tw":640,"th":394,"size":484045,"thumbSize":33300,"fmt":"JPEG","color":"#3f4450","ratioLabel":"16:10","badge":"","badgeClass":"","is4k":false,"isUltrawide":false},{"id":32,"name":"32.jpg","src":"./imgs/32.jpg","thumb":"./thumbs/32.webp","w":4096,"h":2556,"tw":640,"th":399,"size":1326487,"thumbSize":23462,"fmt":"JPEG","color":"#6f7077","ratioLabel":"16:10","badge":"4K","badgeClass":"","is4k":true,"isUltrawide":false}];
   const CANONICAL_BASE = 'https://jinggege9527.github.io/gallery/';
 
-  const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vue;
+  const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
 
   createApp({
     setup() {
       const items = RAW_ITEMS;
       const query = ref('');
+      const searchOpen = ref(false);
       const activeFilter = ref('all');
       const sortBy = ref('asc');
       const shuffleSeed = ref(1);
       const viewMode = ref(readStore('gallery-view', 'grid'));
       const savedMode = readStore('gallery-material-mode', 'auto');
-      const materialMode = ref(savedMode === 'grain' || savedMode === 'matte' ? savedMode : 'auto');
+      const themeMode = ref(savedMode === 'dark' || savedMode === 'light' ? savedMode : 'auto');
       const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
       const systemPrefersDark = ref(mediaQuery ? mediaQuery.matches : false);
-      const material = computed(() =>
-        materialMode.value === 'auto'
-          ? (systemPrefersDark.value ? 'grain' : 'matte')
-          : materialMode.value
+      const theme = computed(() =>
+        themeMode.value === 'auto'
+          ? (systemPrefersDark.value ? 'dark' : 'light')
+          : themeMode.value
       );
-      const materialLabel = computed(() => {
-        if (materialMode.value === 'auto') return '自动';
-        return materialMode.value === 'grain' ? '暗房' : '纸本';
+      const themeLabel = computed(() => {
+        if (themeMode.value === 'auto') return '自动';
+        return themeMode.value === 'dark' ? '深色' : '浅色';
       });
-      const materialTooltip = computed(() => {
-        if (materialMode.value === 'auto') return '跟随系统';
-        return materialMode.value === 'matte' ? '浅色纸本' : '深色暗房';
+      const themeTooltip = computed(() => {
+        if (themeMode.value === 'auto') return '跟随系统';
+        return themeMode.value === 'light' ? '浅色' : '深色';
       });
-      const hoverColor = ref('');
       const searchEl = ref(null);
       const loadedIds = reactive({});
       const activeIndex = ref(-1);
@@ -40,8 +40,6 @@
       const toast = ref('');
       let toastTimer = null;
       let origLoader = null;
-
-      const activeWash = computed(() => hoverColor.value || '#7c6d5f');
 
       function readStore(key, fallback) {
         try {
@@ -105,6 +103,21 @@
         return list;
       });
 
+      const heroItem = computed(() => {
+        if (query.value || activeFilter.value !== 'all' || sortBy.value !== 'asc') return null;
+        return items.find((i) => i.id === 8) || items[0] || null;
+      });
+
+      const gridItems = computed(() => {
+        if (!heroItem.value) return filteredItems.value;
+        return filteredItems.value.filter((i) => i.id !== heroItem.value.id);
+      });
+
+      const activeFilterLabel = computed(() => {
+        const hit = filters.value.find((f) => f.key === activeFilter.value);
+        return hit ? hit.label : '全部';
+      });
+
       const activeItem = computed(() =>
         activeIndex.value >= 0 && activeIndex.value < filteredItems.value.length
           ? filteredItems.value[activeIndex.value]
@@ -129,25 +142,32 @@
         writeStore('gallery-view', mode);
       }
 
-      function applyMaterialAttr() {
-        document.documentElement.setAttribute('data-material', material.value);
-      }
-
       function onSystemThemeChange(e) {
         systemPrefersDark.value = e.matches;
       }
 
-      watch(material, () => {
-        applyMaterialAttr();
+      watch(theme, () => {
+        document.documentElement.setAttribute('data-theme', theme.value);
       }, { immediate: true });
 
-      function cycleMaterialMode() {
-        const order = ['auto', 'matte', 'grain'];
-        const next = order[(order.indexOf(materialMode.value) + 1) % order.length];
-        materialMode.value = next;
+      function cycleThemeMode() {
+        const order = ['auto', 'light', 'dark'];
+        const next = order[(order.indexOf(themeMode.value) + 1) % order.length];
+        themeMode.value = next;
         writeStore('gallery-material-mode', next);
-        const msg = next === 'auto' ? '跟随系统' : (next === 'matte' ? '纸本' : '暗房');
-        showToast(msg);
+        showToast(next === 'auto' ? '跟随系统' : (next === 'light' ? '浅色' : '深色'));
+      }
+
+      function toggleSearch() {
+        searchOpen.value = !searchOpen.value;
+        if (searchOpen.value) {
+          nextTick(() => { if (searchEl.value) searchEl.value.focus(); });
+        }
+      }
+
+      function openItem(item) {
+        const idx = filteredItems.value.findIndex((i) => i.id === item.id);
+        if (idx >= 0) openLightbox(idx);
       }
 
       function reshuffle() {
@@ -278,7 +298,8 @@
         if (!activeItem.value) {
           if (e.key === '/' && document.activeElement !== searchEl.value) {
             e.preventDefault();
-            if (searchEl.value) searchEl.value.focus();
+            if (!searchOpen.value) searchOpen.value = true;
+            nextTick(() => { if (searchEl.value) searchEl.value.focus(); });
           }
           return;
         }
@@ -309,36 +330,36 @@
       return {
         items,
         query,
+        searchOpen,
         activeFilter,
+        activeFilterLabel,
         sortBy,
         viewMode,
-        material,
-        materialMode,
-        materialLabel,
-        materialTooltip,
-        hoverColor,
-        activeWash,
+        theme,
+        themeMode,
+        themeLabel,
+        themeTooltip,
         searchEl,
-        isFeatured,
         loadedIds,
         activeIndex,
         activeItem,
+        heroItem,
+        gridItems,
         zoomed,
         origReady,
         toast,
-        totalOrigBytes,
-        totalThumbBytes,
-        savedPercent,
         filters,
         filteredItems,
         pad,
         formatSize,
         markLoaded,
         setView,
-        cycleMaterialMode,
+        cycleThemeMode,
+        toggleSearch,
         reshuffle,
         resetFilters,
         copyUrl,
+        openItem,
         openLightbox,
         closeLightbox,
         step,
