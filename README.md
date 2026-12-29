@@ -2,7 +2,8 @@
 
 基于 **Vue 3.5.48（CDN）**、**PhotoSwipe 5.4.4** 与 **WebP 渐进式缩略图** 构建的极简高清壁纸画廊，直接托管于 GitHub Pages 根域名。
 
-- **在线预览**：<https://jinggege9527.github.io/>
+- **主域名（Cloudflare Pages）**：<https://gallery.can-ary.com/>
+- **备用地址（GitHub Pages）**：<https://jinggege9527.github.io/>
 - **原图直链**：保留 `./imgs/1.jpg` ~ `./imgs/32.jpg` 全部原始文件与路径（根域名自带 `favicon.ico`）。
 
 ## 设计与性能
