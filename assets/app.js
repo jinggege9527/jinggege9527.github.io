@@ -28,11 +28,8 @@
         return materialMode.value === 'grain' ? '暗房' : '纸本';
       });
       const materialTooltip = computed(() => {
-        if (materialMode.value === 'auto') {
-          return `当前跟随系统（${material.value === 'grain' ? '深色暗房' : '浅色纸本'}），点击切换为浅色纸本`;
-        }
-        if (materialMode.value === 'matte') return '当前锁定浅色纸本，点击切换为深色暗房';
-        return '当前锁定深色暗房，点击恢复跟随系统';
+        if (materialMode.value === 'auto') return '跟随系统';
+        return materialMode.value === 'matte' ? '浅色纸本' : '深色暗房';
       });
       const hoverColor = ref('');
       const searchEl = ref(null);
@@ -149,9 +146,7 @@
         const next = order[(order.indexOf(materialMode.value) + 1) % order.length];
         materialMode.value = next;
         writeStore('gallery-material-mode', next);
-        const msg = next === 'auto'
-          ? `已跟随系统（${material.value === 'grain' ? '深色暗房' : '浅色纸本'}）`
-          : (next === 'matte' ? '已切换为浅色哑光纸本' : '已切换为深色暗房颗粒');
+        const msg = next === 'auto' ? '跟随系统' : (next === 'matte' ? '纸本' : '暗房');
         showToast(msg);
       }
 
@@ -193,9 +188,9 @@
             document.execCommand('copy');
             document.body.removeChild(ta);
           }
-          showToast(`已复制 #${pad(item.id)} 原图直链`);
+          showToast('已复制');
         } catch (_) {
-          showToast('复制失败，请手动打开原图复制');
+          showToast('复制失败');
         }
       }
 

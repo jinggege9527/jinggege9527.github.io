@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>GALLERY — 高清壁纸档案</title>
-  <meta name="description" content="极简高清壁纸画廊与静态图床，暗房胶片颗粒与哑光纸本双材质，Vue 3.5 CDN 与 WebP 缩略图驱动。">
+  <title>Gallery</title>
+  <meta name="description" content="Gallery">
   <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f2eee7" media="(prefers-color-scheme: light)">
   <link rel="icon" href="./favicon.ico" type="image/x-icon">
@@ -834,7 +834,7 @@
               class="find-input"
               v-model.trim="query"
               type="text"
-              placeholder="检索 / 4K"
+              placeholder="搜索"
               autocomplete="off"
               spellcheck="false"
             >
@@ -842,10 +842,10 @@
           </label>
 
           <select class="sort-select hide-xs" v-model="sortBy" aria-label="排序">
-            <option value="asc">序 1–32</option>
-            <option value="desc">序 32–1</option>
+            <option value="asc">默认</option>
+            <option value="desc">倒序</option>
             <option value="res">分辨率</option>
-            <option value="size">文件体积</option>
+            <option value="size">体积</option>
             <option value="shuffle">随机</option>
           </select>
 
@@ -926,11 +926,10 @@
           <figcaption class="plate-caption">
             <div class="cap-left">
               <span class="cap-no">{{ pad(item.id) }}</span>
-              <span class="cap-file">{{ item.ratioLabel }}</span>
-              <span v-if="item.badge && item.badge !== item.ratioLabel" class="cap-tier">{{ item.badge }}</span>
+              <span v-if="item.badge" class="cap-tier">{{ item.badge }}</span>
             </div>
             <div class="cap-right">
-              <button type="button" class="cap-action" @click.stop="copyUrl(item)">复制直链</button>
+              <button type="button" class="cap-action" @click.stop="copyUrl(item)">复制</button>
               <span>{{ item.w }} × {{ item.h }}</span>
             </div>
           </figcaption>
@@ -938,18 +937,15 @@
       </section>
 
       <section v-else class="empty">
-        <div>未找到与 “{{ query }}” 匹配的图幅</div>
-        <button type="button" class="empty-reset" @click="resetFilters">恢复全部</button>
+        <div>无匹配结果</div>
+        <button type="button" class="empty-reset" @click="resetFilters">重置</button>
       </section>
     </main>
 
-    <!-- 极简图录注脚 -->
+    <!-- 极简页脚 -->
     <footer class="colophon">
-      <span>{{ items.length }} PLATES · THUMBS {{ formatSize(totalThumbBytes) }} / RAW {{ formatSize(totalOrigBytes) }} (−{{ savedPercent }}%)</span>
-      <span>
-        Vue 3.5.48 · {{ material === 'grain' ? 'GRAIN DARKROOM' : 'MATTE PAPER' }} ·
-        <a href="https://github.com/jinggege9527/gallery" target="_blank" rel="noopener">jinggege9527/gallery</a>
-      </span>
+      <span>Gallery · {{ items.length }}</span>
+      <a href="https://github.com/jinggege9527/gallery" target="_blank" rel="noopener">GitHub</a>
     </footer>
 
     <!-- 灯箱 -->
@@ -959,22 +955,20 @@
       :style="{ '--lb-wash': activeItem.color }"
       role="dialog"
       aria-modal="true"
-      :aria-label="`预览 ${activeItem.name}`"
+      :aria-label="activeItem.name"
       @click.self="closeLightbox"
     >
       <div class="lb-head">
         <div class="lb-index">
           <span>{{ pad(activeIndex + 1) }} / {{ pad(filteredItems.length) }}</span>
-          <span v-if="!origReady" class="lb-state">
+          <span v-if="!origReady" class="lb-state" title="原图加载中">
             <span class="lb-dot" aria-hidden="true"></span>
-            LOADING RAW · {{ formatSize(activeItem.size) }}
           </span>
-          <span v-else class="lb-state ready">RAW READY</span>
         </div>
 
         <div class="lb-head-actions">
-          <button type="button" class="lb-link" @click="zoomed = !zoomed">{{ zoomed ? '适应窗口 (Z)' : '100% 原寸 (Z)' }}</button>
-          <button type="button" class="lb-link" @click="closeLightbox">关闭 (Esc)</button>
+          <button type="button" class="lb-link" @click="zoomed = !zoomed" title="快捷键 Z">{{ zoomed ? '适应' : '放大' }}</button>
+          <button type="button" class="lb-link" @click="closeLightbox" title="快捷键 Esc">关闭</button>
         </div>
       </div>
 
@@ -1011,9 +1005,9 @@
         </div>
 
         <div class="lb-foot-actions">
-          <button type="button" class="lb-link" @click="copyUrl(activeItem)">复制直链 (C)</button>
-          <a class="lb-link" :href="activeItem.src" target="_blank" rel="noopener">新标签页</a>
-          <a class="lb-link lb-dl" :href="activeItem.src" :download="activeItem.name">下载原图</a>
+          <button type="button" class="lb-link" @click="copyUrl(activeItem)" title="快捷键 C">复制</button>
+          <a class="lb-link" :href="activeItem.src" target="_blank" rel="noopener">原图</a>
+          <a class="lb-link lb-dl" :href="activeItem.src" :download="activeItem.name">下载</a>
         </div>
       </div>
     </div>
