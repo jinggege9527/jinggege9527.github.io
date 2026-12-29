@@ -34,6 +34,8 @@
       });
       const searchEl = ref(null);
       const lightboxEl = ref(null);
+      const stageEl = ref(null);
+      const lbImgEl = ref(null);
       const loadedIds = reactive({});
       const activeIndex = ref(-1);
       const scale = ref(1);
@@ -44,15 +46,22 @@
       const dragging = ref(false);
       const playing = ref(false);
       const isFullscreen = ref(false);
+      const scaleHudVisible = ref(false);
       const origReady = ref(false);
       const toast = ref('');
       let toastTimer = null;
+      let scaleHudTimer = null;
       let slideTimer = null;
       let origLoader = null;
       let dragStartX = 0;
       let dragStartY = 0;
       let dragBaseX = 0;
       let dragBaseY = 0;
+
+      // Arco Design 非线性阶梯缩放表（25% – 500%）
+      const SCALE_STEPS = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500].map((v) => +(v / 100).toFixed(2));
+      const MIN_SCALE = SCALE_STEPS[0];
+      const MAX_SCALE = SCALE_STEPS[SCALE_STEPS.length - 1];
 
       const isTransformed = computed(() =>
         scale.value !== 1 || tx.value !== 0 || ty.value !== 0 || rotation.value !== 0 || flipX.value
@@ -274,6 +283,53 @@
         img.src = item.src;
       }
 
+      function showScaleHud() {
+        scaleHudVisible.value = true;
+        if (scaleHudTimer) clearTimeout(scaleHudTimer);
+        scaleHudTimer = setTimeout(() => { scaleHudVisible.value = false; }, 900);
+      }
+
+      // Arco 阶梯缩放算法（按钮 / 键盘）
+      function findClosestScaleIndex(cur) {
+        let closest = SCALE_STEPS.length - 1;
+        for (let i = 0; i < SCALE_STEPS.length; i++) {
+          const val = SCALE_STEPS[i];
+          if (cur === val) return i;
+          if (cur < val) {
+            const prev = SCALE_STEPS[i - 1];
+            closest = prev === undefined || Math.abs(prev - cur) <= Math.abs(val - cur) ? i - 1 : i;
+            break;
+          }
+        }
+        return Math.max(0, closest);
+      }
+
+      function getNextScale(cur, dir) {
+        let idx = SCALE_STEPS.indexOf(cur);
+        if (idx === -1) idx = findClosestScaleIndex(cur);
+        if (dir === 'in') return idx >= SCALE_STEPS.length - 1 ? cur : SCALE_STEPS[idx + 1];
+        return idx <= 0 ? cur : SCALE_STEPS[idx - 1];
+      }
+
+      // Arco 拖拽边界自动回弹（基于真实布局尺寸纯数学计算，无视过渡动画且兼容 90°/270° 旋转）
+      function fixTranslateBounds() {
+        const wrapper = stageEl.value;
+        const img = lbImgEl.value;
+        if (!wrapper || !img) return;
+        const wRect = wrapper.getBoundingClientRect();
+        const rawW = img.offsetWidth;
+        const rawH = img.offsetHeight;
+        if (!rawW || !rawH) return;
+        const normRot = ((rotation.value % 360) + 360) % 360;
+        const isQuarter = normRot === 90 || normRot === 270;
+        const dispW = (isQuarter ? rawH : rawW) * scale.value;
+        const dispH = (isQuarter ? rawW : rawH) * scale.value;
+        const maxX = Math.max(0, (dispW - wRect.width) / 2);
+        const maxY = Math.max(0, (dispH - wRect.height) / 2);
+        tx.value = Math.round(Math.max(-maxX, Math.min(maxX, tx.value)));
+        ty.value = Math.round(Math.max(-maxY, Math.min(maxY, ty.value)));
+      }
+
       function resetTransform() {
         scale.value = 1;
         tx.value = 0;
@@ -282,32 +338,42 @@
         flipX.value = false;
       }
 
-      function zoomBy(delta) {
-        const next = Math.min(5, Math.max(0.5, Number((scale.value + delta).toFixed(2))));
+      function applyScale(next) {
         scale.value = next;
+        showScaleHud();
         if (next <= 1) {
           tx.value = 0;
           ty.value = 0;
+        } else {
+          nextTick(() => fixTranslateBounds());
         }
+      }
+
+      function zoomStep(dir) {
+        applyScale(getNextScale(scale.value, dir));
       }
 
       function toggleZoom100() {
         if (scale.value === 1) {
-          scale.value = 2;
+          applyScale(2);
         } else {
           scale.value = 1;
           tx.value = 0;
           ty.value = 0;
+          showScaleHud();
         }
       }
 
       function rotate(deg) {
         rotation.value += deg;
+        nextTick(() => fixTranslateBounds());
       }
 
+      // Arco 滚轮乘法倍率缩放（×1.1 / ÷1.1）
       function onWheelZoom(e) {
-        const stepSize = e.deltaY < 0 ? 0.2 : -0.2;
-        zoomBy(stepSize);
+        const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+        const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number((scale.value * factor).toFixed(3))));
+        applyScale(next);
       }
 
       function onPointerDown(e) {
@@ -329,7 +395,9 @@
       }
 
       function onPointerUp() {
+        if (!dragging.value) return;
         dragging.value = false;
+        fixTranslateBounds();
       }
 
       function stopSlideshow() {
@@ -373,6 +441,11 @@
           document.exitFullscreen().catch(() => {});
         }
         activeIndex.value = -1;
+        scaleHudVisible.value = false;
+        if (scaleHudTimer) {
+          clearTimeout(scaleHudTimer);
+          scaleHudTimer = null;
+        }
         resetTransform();
         stopSlideshow();
         origReady.value = false;
@@ -424,9 +497,9 @@
         } else if (e.key === 'ArrowLeft') {
           step(-1);
         } else if (e.key === '+' || e.key === '=') {
-          zoomBy(0.25);
+          zoomStep('in');
         } else if (e.key === '-' || e.key === '_') {
-          zoomBy(-0.25);
+          zoomStep('out');
         } else if (e.key === '0') {
           resetTransform();
         } else if (e.key === 'r' || e.key === 'R') {
@@ -475,6 +548,8 @@
         themeTooltip,
         searchEl,
         lightboxEl,
+        stageEl,
+        lbImgEl,
         loadedIds,
         activeIndex,
         activeItem,
@@ -485,6 +560,7 @@
         dragging,
         playing,
         isFullscreen,
+        scaleHudVisible,
         isTransformed,
         imgTransformStyle,
         origReady,
@@ -504,7 +580,7 @@
         openLightbox,
         closeLightbox,
         step,
-        zoomBy,
+        zoomStep,
         toggleZoom100,
         rotate,
         resetTransform,
