@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>画廊</title>
   <meta name="description" content="画廊">
@@ -51,6 +53,211 @@
       }
     })();
   </script>
+
+  <!-- 独立的旧版浏览器兼容样式（纯 CSS 2.1 + table 布局，IE7/IE8/IE9 零障碍显示） -->
+  <style type="text/css">
+    html.legacy-mode, html.cdn-failed,
+    html.legacy-mode body, html.cdn-failed body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    .fallback-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      color: #1d1d1f;
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "SimSun", Arial, sans-serif;
+    }
+    html.legacy-mode .fallback-panel,
+    html.cdn-failed .fallback-panel {
+      display: block;
+    }
+    html.legacy-mode .page-skeleton,
+    html.cdn-failed .page-skeleton,
+    html.legacy-mode #app,
+    html.cdn-failed #app {
+      display: none;
+    }
+    .fb-outer {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+    }
+    .fb-outer-td {
+      padding: 36px 20px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .fb-inner {
+      width: 560px;
+      margin: 0 auto;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .fb-emblem-td {
+      padding-bottom: 22px;
+      text-align: center;
+    }
+    .fb-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto;
+      background-color: #f5f5f7;
+      border: 1px solid #e5e5ea;
+      border-radius: 14px;
+      line-height: 0;
+      text-align: center;
+      color: #1d1d1f;
+    }
+    .fb-emblem svg {
+      display: block;
+      margin: 15px auto 0 auto;
+    }
+    .fb-emblem-ie {
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 56px;
+      color: #1d1d1f;
+    }
+    .fb-title {
+      margin: 0;
+      padding: 0 0 12px 0;
+      font-size: 28px;
+      font-weight: bold;
+      line-height: 1.25;
+      color: #1d1d1f;
+      text-align: center;
+    }
+    .fb-desc {
+      margin: 0 auto;
+      padding: 0 0 28px 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #6e6e73;
+      text-align: center;
+    }
+    .fb-browsers {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 10px 0;
+      table-layout: fixed;
+    }
+    .fb-bcell {
+      width: 25%;
+      padding: 0;
+      vertical-align: top;
+      text-align: center;
+    }
+    .fb-browser {
+      display: block;
+      padding: 18px 6px 14px 6px;
+      background-color: #f5f5f7;
+      border: 1px solid #e5e5ea;
+      border-radius: 14px;
+      color: #1d1d1f;
+      text-decoration: none;
+      text-align: center;
+    }
+    .fb-browser:hover {
+      background-color: #ececf0;
+      border-color: #d2d2d7;
+    }
+    .fb-browser-icon {
+      display: block;
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 10px auto;
+      color: #1d1d1f;
+    }
+    .fb-ico-ie {
+      display: block;
+      width: 30px;
+      height: 30px;
+      margin: 0 auto 10px auto;
+      line-height: 30px;
+      background-color: #e8e8ed;
+      border: 1px solid #d2d2d7;
+      color: #1d1d1f;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .fb-browser-name {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1d1d1f;
+      line-height: 1.3;
+    }
+    .fb-browser-act {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #0071e3;
+      line-height: 1.3;
+    }
+    .fb-foot-td {
+      padding-top: 28px;
+      text-align: center;
+    }
+    .fb-foot {
+      padding-top: 20px;
+      border-top: 1px solid #e5e5ea;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #86868b;
+      text-align: center;
+    }
+    .fb-foot a {
+      color: #0071e3;
+      text-decoration: none;
+      font-weight: bold;
+      margin-left: 6px;
+    }
+    .fb-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* 现代浏览器深色模式 */
+    html[data-theme="dark"] .fallback-panel { background-color: #000000; color: #f5f5f7; }
+    html[data-theme="dark"] .fb-emblem { background-color: #161617; border-color: #2c2c2e; color: #f5f5f7; }
+    html[data-theme="dark"] .fb-title { color: #f5f5f7; }
+    html[data-theme="dark"] .fb-desc { color: #a1a1a6; }
+    html[data-theme="dark"] .fb-browser { background-color: #161617; border-color: #2c2c2e; color: #f5f5f7; }
+    html[data-theme="dark"] .fb-browser:hover { background-color: #222225; border-color: #3a3a3c; }
+    html[data-theme="dark"] .fb-browser-icon { color: #f5f5f7; }
+    html[data-theme="dark"] .fb-browser-name { color: #f5f5f7; }
+    html[data-theme="dark"] .fb-browser-act { color: #2997ff; }
+    html[data-theme="dark"] .fb-foot { border-top-color: #2c2c2e; color: #86868b; }
+    html[data-theme="dark"] .fb-foot a { color: #2997ff; }
+
+    /* 现代手机端自适应 2x2 */
+    @media (max-width: 600px) {
+      .fb-outer-td { padding: 28px 16px; }
+      .fb-inner { width: 100%; }
+      .fb-title { font-size: 23px; }
+      .fb-desc { font-size: 13px; padding-bottom: 22px; }
+      .fb-browsers { border-spacing: 0; }
+      .fb-browsers tr { display: block; font-size: 0; }
+      .fb-bcell {
+        display: inline-block;
+        width: 48%;
+        margin: 0 1% 10px 1%;
+        box-sizing: border-box;
+      }
+      .fb-br { display: none; }
+    }
+  </style>
+  <!--[if lte IE 9]>
+  <style type="text/css">
+    html, body { margin: 0; padding: 0; height: 100%; }
+    .page-skeleton, #app { display: none !important; }
+    .fallback-panel { display: block !important; }
+  </style>
+  <![endif]-->
 
   <style>
     :root,
@@ -381,153 +588,6 @@
       .skel-hero-bar { padding: 14px 16px; }
       .skel-hero-actions .skel-ghost-btn { display: none; }
       .skel-card { border-radius: 12px; }
-    }
-
-    /* 旧版浏览器 / CDN 不可用 / 无 JS 升级引导页（Apple 极简风，IE11 安全兼容） */
-    .fallback-panel {
-      display: none;
-      min-height: 100vh;
-      padding: 48px 24px;
-      background: #ffffff;
-      color: #1d1d1f;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      -webkit-box-align: center;
-      -ms-flex-align: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -ms-flex-pack: center;
-      justify-content: center;
-    }
-    html.legacy-mode .fallback-panel,
-    html.cdn-failed .fallback-panel {
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-    }
-    html.legacy-mode #app,
-    html.cdn-failed #app { display: none; }
-
-    .fb-card-wrap {
-      width: 100%;
-      max-width: 560px;
-      text-align: center;
-    }
-    .fb-emblem {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 24px;
-      border-radius: 16px;
-      background: #f5f5f7;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -webkit-box-align: center;
-      -ms-flex-align: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -ms-flex-pack: center;
-      justify-content: center;
-      color: #1d1d1f;
-    }
-    .fb-title {
-      margin: 0 0 12px;
-      font-size: 30px;
-      font-weight: 600;
-      line-height: 1.22;
-      letter-spacing: -0.025em;
-    }
-    .fb-desc {
-      margin: 0 auto 32px;
-      max-width: 500px;
-      font-size: 15px;
-      line-height: 1.65;
-      color: #6e6e73;
-    }
-    .fb-browsers {
-      display: -webkit-box;
-      display: -ms-flexbox;
-      display: flex;
-      -ms-flex-wrap: wrap;
-      flex-wrap: wrap;
-      -webkit-box-pack: center;
-      -ms-flex-pack: center;
-      justify-content: center;
-      margin: -6px;
-      padding: 0;
-      list-style: none;
-    }
-    .fb-browser-item {
-      width: 25%;
-      padding: 6px;
-    }
-    .fb-browser {
-      display: block;
-      padding: 18px 8px 15px;
-      border-radius: 16px;
-      background: #f5f5f7;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      color: #1d1d1f;
-      text-decoration: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-    .fb-browser:hover {
-      background: #ececf0;
-      border-color: rgba(0, 0, 0, 0.1);
-      transform: translateY(-2px);
-    }
-    .fb-browser-icon {
-      display: block;
-      width: 28px;
-      height: 28px;
-      margin: 0 auto 10px;
-      color: #1d1d1f;
-    }
-    .fb-browser-name {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .fb-browser-act {
-      display: block;
-      margin-top: 3px;
-      font-size: 11.5px;
-      color: #0071e3;
-    }
-    .fb-foot {
-      margin-top: 32px;
-      padding-top: 22px;
-      border-top: 1px solid rgba(0, 0, 0, 0.07);
-      font-size: 13px;
-      line-height: 1.6;
-      color: #86868b;
-    }
-    .fb-foot a {
-      color: #0071e3;
-      text-decoration: none;
-      font-weight: 500;
-      margin-left: 6px;
-    }
-    .fb-foot a:hover { text-decoration: underline; }
-
-    /* 深色模式适配 */
-    html[data-theme="dark"] .fallback-panel { background: #000000; color: #f5f5f7; }
-    html[data-theme="dark"] .fb-emblem { background: #161617; border-color: rgba(255, 255, 255, 0.1); color: #f5f5f7; }
-    html[data-theme="dark"] .fb-desc { color: #a1a1a6; }
-    html[data-theme="dark"] .fb-browser { background: #161617; border-color: rgba(255, 255, 255, 0.08); color: #f5f5f7; }
-    html[data-theme="dark"] .fb-browser:hover { background: #222225; border-color: rgba(255, 255, 255, 0.16); }
-    html[data-theme="dark"] .fb-browser-icon { color: #f5f5f7; }
-    html[data-theme="dark"] .fb-browser-act { color: #2997ff; }
-    html[data-theme="dark"] .fb-foot { border-top-color: rgba(255, 255, 255, 0.1); color: #86868b; }
-    html[data-theme="dark"] .fb-foot a { color: #2997ff; }
-
-    @media (max-width: 520px) {
-      .fallback-panel { padding: 36px 20px; }
-      .fb-title { font-size: 24px; }
-      .fb-desc { font-size: 14px; margin-bottom: 24px; }
-      .fb-browser-item { width: 50%; }
-      .fb-browser { padding: 16px 10px 14px; border-radius: 14px; }
     }
 
     button, input, select { font: inherit; color: inherit; }
@@ -1201,76 +1261,116 @@
     </div>
   </div>
 
-  <!-- 不兼容浏览器 / 无 JS / 脚本异常引导页 -->
-  <div class="fallback-panel" id="fallback" role="region" aria-label="浏览器兼容性提示">
-    <div class="fb-card-wrap">
-      <div class="fb-emblem" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2.5" y="4" width="19" height="16" rx="3"/>
-          <line x1="2.5" y1="9" x2="21.5" y2="9"/>
-          <circle cx="6" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
-          <circle cx="8.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
-          <path d="M12 12.2v4.6M9.7 14.5l2.3-2.3 2.3 2.3"/>
-        </svg>
-      </div>
-
-      <h1 class="fb-title">请更新浏览器以继续浏览</h1>
-      <p class="fb-desc">当前浏览器版本过旧，无法完整呈现高清画廊与流畅缩放体验。<br class="hide-xs">推荐使用以下浏览器的最新版本访问。</p>
-
-      <ul class="fb-browsers">
-        <li class="fb-browser-item">
-          <a class="fb-browser" href="https://www.google.com/chrome/" target="_blank" rel="noopener">
-            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5"/>
-              <circle cx="12" cy="12" r="3.8"/>
-              <line x1="12" y1="8.2" x2="20.7" y2="8.2"/>
-              <line x1="8.7" y1="13.9" x2="4.4" y2="6.4"/>
-              <line x1="15.3" y1="13.9" x2="10.9" y2="21.4"/>
-            </svg>
-            <span class="fb-browser-name">Chrome</span>
-            <span class="fb-browser-act">获取</span>
-          </a>
-        </li>
-        <li class="fb-browser-item">
-          <a class="fb-browser" href="https://www.microsoft.com/edge" target="_blank" rel="noopener">
-            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-4.8-7.95"/>
-              <path d="M12.5 21A7.5 7.5 0 0 1 12 6c4.2 0 7.2 2.4 8 6.1"/>
-              <circle cx="12" cy="12.5" r="3"/>
-            </svg>
-            <span class="fb-browser-name">Edge</span>
-            <span class="fb-browser-act">获取</span>
-          </a>
-        </li>
-        <li class="fb-browser-item">
-          <a class="fb-browser" href="https://www.apple.com/safari/" target="_blank" rel="noopener">
-            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5"/>
-              <polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4 15.8 8.2"/>
-            </svg>
-            <span class="fb-browser-name">Safari</span>
-            <span class="fb-browser-act">前往</span>
-          </a>
-        </li>
-        <li class="fb-browser-item">
-          <a class="fb-browser" href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">
-            <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5"/>
-              <path d="M19.5 4.8a6 6 0 0 0-8.6 8.3"/>
-              <circle cx="12" cy="12" r="3.2"/>
-            </svg>
-            <span class="fb-browser-name">Firefox</span>
-            <span class="fb-browser-act">获取</span>
-          </a>
-        </li>
-      </ul>
-
-      <div class="fb-foot">
-        若你已使用现代浏览器，请确认已启用 JavaScript 或稍后<a href="./">重新加载</a>
-      </div>
-    </div>
+  <!-- 不兼容浏览器 / IE7-IE9 / 无 JS / 脚本异常引导页（纯 table 布局，零依赖） -->
+  <div class="fallback-panel" id="fallback">
+    <table class="fb-outer" width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="fb-outer-td" align="center" valign="middle">
+          <table class="fb-inner" width="560" border="0" cellpadding="0" cellspacing="0" align="center">
+            <tr>
+              <td class="fb-emblem-td" align="center">
+                <div class="fb-emblem">
+                  <!--[if gt IE 8]><!-->
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="4" width="19" height="16" rx="3"/>
+                    <line x1="2.5" y1="9" x2="21.5" y2="9"/>
+                    <circle cx="6" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+                    <circle cx="8.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+                    <path d="M12 12.2v4.6M9.7 14.5l2.3-2.3 2.3 2.3"/>
+                  </svg>
+                  <!--<![endif]-->
+                  <!--[if lte IE 8]><span class="fb-emblem-ie">&#8593;</span><![endif]-->
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td align="center">
+                <h1 class="fb-title">请更新浏览器以继续浏览</h1>
+              </td>
+            </tr>
+            <tr>
+              <td align="center">
+                <p class="fb-desc">当前浏览器版本过旧，无法完整呈现高清画廊与流畅缩放体验。<br class="fb-br">推荐使用以下浏览器的最新版本访问。</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center">
+                <table class="fb-browsers" width="100%" border="0" cellpadding="0" cellspacing="8">
+                  <tr>
+                    <td class="fb-bcell" width="25%" align="center" valign="top">
+                      <a class="fb-browser" href="https://www.google.com/chrome/" target="_blank" rel="noopener">
+                        <!--[if gt IE 8]><!-->
+                        <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9.5"/>
+                          <circle cx="12" cy="12" r="3.8"/>
+                          <line x1="12" y1="8.2" x2="20.7" y2="8.2"/>
+                          <line x1="8.7" y1="13.9" x2="4.4" y2="6.4"/>
+                          <line x1="15.3" y1="13.9" x2="10.9" y2="21.4"/>
+                        </svg>
+                        <!--<![endif]-->
+                        <!--[if lte IE 8]><span class="fb-ico-ie">C</span><![endif]-->
+                        <span class="fb-browser-name">Chrome</span>
+                        <span class="fb-browser-act">获取</span>
+                      </a>
+                    </td>
+                    <td class="fb-bcell" width="25%" align="center" valign="top">
+                      <a class="fb-browser" href="https://www.microsoft.com/edge" target="_blank" rel="noopener">
+                        <!--[if gt IE 8]><!-->
+                        <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 12a9 9 0 1 1-4.8-7.95"/>
+                          <path d="M12.5 21A7.5 7.5 0 0 1 12 6c4.2 0 7.2 2.4 8 6.1"/>
+                          <circle cx="12" cy="12.5" r="3"/>
+                        </svg>
+                        <!--<![endif]-->
+                        <!--[if lte IE 8]><span class="fb-ico-ie">E</span><![endif]-->
+                        <span class="fb-browser-name">Edge</span>
+                        <span class="fb-browser-act">获取</span>
+                      </a>
+                    </td>
+                    <td class="fb-bcell" width="25%" align="center" valign="top">
+                      <a class="fb-browser" href="https://www.apple.com/safari/" target="_blank" rel="noopener">
+                        <!--[if gt IE 8]><!-->
+                        <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9.5"/>
+                          <polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4 15.8 8.2"/>
+                        </svg>
+                        <!--<![endif]-->
+                        <!--[if lte IE 8]><span class="fb-ico-ie">S</span><![endif]-->
+                        <span class="fb-browser-name">Safari</span>
+                        <span class="fb-browser-act">前往</span>
+                      </a>
+                    </td>
+                    <td class="fb-bcell" width="25%" align="center" valign="top">
+                      <a class="fb-browser" href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">
+                        <!--[if gt IE 8]><!-->
+                        <svg class="fb-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5"/>
+                          <path d="M19.5 4.8a6 6 0 0 0-8.6 8.3"/>
+                          <circle cx="12" cy="12" r="3.2"/>
+                        </svg>
+                        <!--<![endif]-->
+                        <!--[if lte IE 8]><span class="fb-ico-ie">F</span><![endif]-->
+                        <span class="fb-browser-name">Firefox</span>
+                        <span class="fb-browser-act">获取</span>
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="fb-foot-td" align="center">
+                <div class="fb-foot">
+                  若你已使用现代浏览器，请确认已启用 JavaScript 或稍后<a href="./">重新加载</a>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </div>
-  <noscript><style>.page-skeleton{display:none!important}.fallback-panel{display:-webkit-box!important;display:-ms-flexbox!important;display:flex!important}#app{display:none}</style></noscript>
+  <noscript><style type="text/css">html,body{height:100%!important}.page-skeleton{display:none!important}.fallback-panel{display:block!important}#app{display:none!important}</style></noscript>
 
   <div id="app" v-cloak>
     <header class="globalnav">
