@@ -12,11 +12,12 @@
   <!-- 预连接 & LCP 首图预加载 -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://fonts.loli.net" crossorigin>
   <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="./thumbs/8-hero.webp" fetchpriority="high">
 
-  <!-- 非阻塞加载 Inter + Noto Sans SC（Apple 设备优先使用原生 SF Pro + PingFang SC） -->
+  <!-- 非阻塞加载 Inter + Noto Sans SC（Apple 设备优先原生 SF Pro + PingFang SC） -->
   <link
     rel="stylesheet"
     href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -27,36 +28,35 @@
     <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
   </noscript>
 
-  <!-- 预置主题：默认严格跟随系统深浅色，防闪烁 -->
+  <!-- ES5 预置脚本：1) 主题防闪烁  2) IE11/无 Proxy 检测直接进入静态降级视图 -->
   <script>
     (function () {
+      var doc = document.documentElement;
       try {
         var mode = localStorage.getItem('gallery-material-mode') || 'auto';
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var mat = (mode === 'dark' || mode === 'light') ? mode : (prefersDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', mat);
+        var theme = (mode === 'dark' || mode === 'light') ? mode : (prefersDark ? 'dark' : 'light');
+        doc.setAttribute('data-theme', theme);
       } catch (e) {
-        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+        doc.setAttribute('data-theme', 'light');
+      }
+      if (typeof Proxy === 'undefined' || typeof Promise === 'undefined') {
+        doc.className += ' legacy-mode';
       }
     })();
   </script>
 
   <style>
-    /* ==========================================================
-       Apple Product Design Language
-       - Light: #ffffff / #f5f5f7 / #1d1d1f / #6e6e73 / #0071e3
-       - Dark:  #000000 / #161617 / #f5f5f7 / #86868b / #2997ff
-       - Single sans family (SF Pro / Inter + PingFang / Noto Sans SC)
-       ========================================================== */
     :root,
     html[data-theme="light"] {
       --bg: #ffffff;
       --bg-alt: #f5f5f7;
       --nav-bg: rgba(255, 255, 255, 0.78);
-      --glass-bg: rgba(255, 255, 255, 0.72);
+      --nav-bg-solid: rgba(255, 255, 255, 0.96);
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-bg-solid: rgba(255, 255, 255, 0.96);
       --glass-border: rgba(0, 0, 0, 0.08);
-      --glass-hover: rgba(255, 255, 255, 0.92);
+      --glass-hover: rgba(255, 255, 255, 0.94);
       --surface: #f5f5f7;
       --surface-2: #e8e8ed;
       --divider: rgba(0, 0, 0, 0.08);
@@ -70,7 +70,6 @@
       --pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
       --radius-lg: 22px;
       --radius: 18px;
-      --radius-sm: 12px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color-scheme: light;
     }
@@ -79,9 +78,11 @@
       --bg: #000000;
       --bg-alt: #161617;
       --nav-bg: rgba(22, 22, 23, 0.8);
-      --glass-bg: rgba(29, 29, 31, 0.72);
+      --nav-bg-solid: rgba(22, 22, 23, 0.96);
+      --glass-bg: rgba(29, 29, 31, 0.74);
+      --glass-bg-solid: rgba(29, 29, 31, 0.96);
       --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-hover: rgba(44, 44, 46, 0.92);
+      --glass-hover: rgba(44, 44, 46, 0.94);
       --surface: #161617;
       --surface-2: #242426;
       --divider: rgba(255, 255, 255, 0.12);
@@ -106,8 +107,12 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
+      background: #ffffff;
       background: var(--bg);
+      color: #1d1d1f;
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       font-family: var(--font);
       font-size: 14px;
       line-height: 1.47059;
@@ -119,28 +124,66 @@
 
     [v-cloak] { display: none; }
 
-    button, input, select {
-      font: inherit;
-      color: inherit;
+    /* 旧版浏览器 / CDN 不可用 / 无 JS 兜底面板 */
+    .fallback-panel {
+      display: none;
+      max-width: 960px;
+      margin: 48px auto;
+      padding: 0 20px;
+      color: #1d1d1f;
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
     }
-    button {
-      border: 0;
-      background: transparent;
+    html.legacy-mode .fallback-panel,
+    html.cdn-failed .fallback-panel { display: block; }
+    html.legacy-mode #app,
+    html.cdn-failed #app { display: none; }
+    .fallback-panel h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .fallback-panel p {
+      margin: 0 0 20px;
+      color: #6e6e73;
+      font-size: 14px;
+    }
+    .fallback-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      list-style: none;
+      margin: 0;
       padding: 0;
-      cursor: pointer;
     }
+    .fallback-links a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f5f5f7;
+      color: #0071e3;
+      text-decoration: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .fallback-links a:hover { background: #e8e8ed; }
+    html[data-theme="dark"] .fallback-panel { color: #f5f5f7; }
+    html[data-theme="dark"] .fallback-panel p { color: #a1a1a6; }
+    html[data-theme="dark"] .fallback-links a { background: #1c1c1e; color: #2997ff; }
 
-    /* ==========================================================
-       Apple Global Nav (48px 半透明磨砂全局导航)
-       ========================================================== */
+    button, input, select { font: inherit; color: inherit; }
+    button { border: 0; background: transparent; padding: 0; cursor: pointer; }
+
+    /* Apple Global Nav */
     .globalnav {
       position: sticky;
       top: 0;
       z-index: 50;
       height: 48px;
       background: var(--nav-bg);
-      backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--divider);
     }
 
@@ -148,11 +191,11 @@
       max-width: 1440px;
       height: 100%;
       margin: 0 auto;
-      padding: 0 clamp(16px, 3vw, 32px);
+      padding: 0 clamp(14px, 3vw, 32px);
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
 
     .nav-brand {
@@ -183,12 +226,8 @@
       display: inline-flex;
       align-items: center;
     }
-
     .nav-link:hover { color: var(--text); }
-    .nav-link.active {
-      color: var(--text);
-      font-weight: 600;
-    }
+    .nav-link.active { color: var(--text); font-weight: 600; }
 
     .nav-right {
       justify-self: end;
@@ -198,8 +237,8 @@
     }
 
     .nav-icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: inline-grid;
       place-items: center;
@@ -207,32 +246,26 @@
       text-decoration: none;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
-    .nav-icon-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .nav-icon-btn:hover { background: var(--surface-2); color: var(--text); }
 
     .nav-text-btn {
-      height: 28px;
-      padding: 0 9px;
+      height: 30px;
+      padding: 0 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-2);
+      white-space: nowrap;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
-    .nav-text-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .nav-text-btn:hover { background: var(--surface-2); color: var(--text); }
 
-    /* 可展开的简洁搜索条 */
     .search-drawer {
       background: var(--nav-bg);
-      backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--divider);
-      padding: 12px clamp(16px, 3vw, 32px);
+      padding: 12px clamp(14px, 3vw, 32px);
     }
     .search-drawer-inner {
       max-width: 680px;
@@ -245,31 +278,25 @@
       padding: 0 14px;
       height: 40px;
     }
-    .search-drawer-inner svg {
-      color: var(--text-3);
-      flex-shrink: 0;
-    }
+    .search-drawer-inner svg { color: var(--text-3); flex-shrink: 0; }
     .search-field {
       flex: 1;
       border: 0;
       background: transparent;
       outline: none;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text);
       letter-spacing: -0.015em;
     }
     .search-field::placeholder { color: var(--text-3); }
 
-    /* ==========================================================
-       主内容区：纯净白/深黑舞台 + #f5f5f7 呼吸分区
-       ========================================================== */
+    /* 主内容区 */
     .page-main {
       max-width: 1440px;
       margin: 0 auto;
-      padding: clamp(20px, 2.6vw, 32px) clamp(16px, 3vw, 32px) 72px;
+      padding: clamp(16px, 2.6vw, 32px) clamp(14px, 3vw, 32px) 72px;
     }
 
-    /* 移动端筛选胶囊条 */
     .mobile-segmented {
       display: none;
       margin-bottom: 16px;
@@ -279,7 +306,7 @@
     }
     .mobile-segmented button {
       flex: 1;
-      height: 30px;
+      height: 32px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 500;
@@ -292,24 +319,22 @@
       box-shadow: var(--pill-active-shadow);
     }
 
-    /* Apple 电影感主视觉画幅（直接展示作品，零冗长文案） */
+    /* 主视觉 */
     .showcase {
       position: relative;
       width: 100%;
       aspect-ratio: 21 / 9;
       max-height: 60vh;
-      min-height: 320px;
-      margin-bottom: clamp(24px, 3vw, 40px);
+      max-height: 60dvh;
+      min-height: 260px;
+      margin-bottom: clamp(22px, 3vw, 40px);
       border-radius: var(--radius-lg);
       overflow: hidden;
       background: var(--surface);
       cursor: pointer;
       transition: transform 0.55s cubic-bezier(0.28, 0.11, 0.32, 1), box-shadow 0.45s ease;
     }
-
-    .showcase:hover {
-      box-shadow: var(--card-shadow-hover);
-    }
+    .showcase:hover { box-shadow: var(--card-shadow-hover); }
 
     .showcase-img {
       width: 100%;
@@ -318,12 +343,11 @@
       display: block;
       transition: transform 0.9s cubic-bezier(0.28, 0.11, 0.32, 1);
     }
-    .showcase:hover .showcase-img {
-      transform: scale(1.022);
-    }
+    .showcase:hover .showcase-img { transform: scale(1.022); }
 
     .showcase-scrim {
       position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
       inset: 0;
       background: linear-gradient(to top, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.08) 38%, transparent 65%);
       pointer-events: none;
@@ -334,7 +358,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.6vw, 32px);
+      padding: clamp(16px, 2.4vw, 28px) clamp(18px, 2.6vw, 32px);
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -342,12 +366,7 @@
       color: #ffffff;
     }
 
-    .showcase-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
+    .showcase-meta { display: flex; flex-direction: column; gap: 2px; }
     .showcase-title {
       font-size: clamp(22px, 2.6vw, 32px);
       font-weight: 600;
@@ -355,19 +374,14 @@
       line-height: 1.12;
       font-variant-numeric: tabular-nums;
     }
-
     .showcase-sub {
       font-size: 13px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(255, 255, 255, 0.86);
       font-variant-numeric: tabular-nums;
     }
 
-    .showcase-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .showcase-actions { display: flex; align-items: center; gap: 10px; }
 
     .apple-btn {
       height: 36px;
@@ -383,29 +397,24 @@
       transition: background-color 0.2s ease, transform 0.15s ease;
     }
     .apple-btn:active { transform: scale(0.96); }
-
-    .apple-btn-primary {
-      background: #0071e3;
-      color: #ffffff;
-    }
+    .apple-btn-primary { background: #0071e3; color: #ffffff; }
     .apple-btn-primary:hover { background: #0077ed; }
-
     .apple-btn-glass {
       background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.26);
     }
     .apple-btn-glass:hover { background: rgba(255, 255, 255, 0.32); }
 
-    /* 简洁的画廊分区工具行 */
+    /* 工具栏 */
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     .section-title {
@@ -417,7 +426,6 @@
       align-items: baseline;
       gap: 8px;
     }
-
     .section-count {
       font-size: 14px;
       font-weight: 500;
@@ -425,11 +433,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .section-tools {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .section-tools { display: flex; align-items: center; gap: 10px; }
 
     .apple-select {
       appearance: none;
@@ -453,10 +457,7 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
     .apple-select:hover { opacity: 0.88; }
-    .apple-select option {
-      background: var(--bg);
-      color: var(--text);
-    }
+    .apple-select option { background: var(--bg); color: var(--text); }
 
     .seg-control {
       display: inline-flex;
@@ -464,7 +465,6 @@
       border-radius: 999px;
       background: var(--surface-2);
     }
-
     .seg-item {
       height: 26px;
       padding: 0 12px;
@@ -480,9 +480,7 @@
       box-shadow: var(--pill-active-shadow);
     }
 
-    /* ==========================================================
-       Apple 无边框画廊网格（18px 圆角 + 纯画面 + 悬浮轻浮起）
-       ========================================================== */
+    /* 画廊网格 */
     .apple-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -510,21 +508,8 @@
       contain-intrinsic-size: 420px 262px;
       transition: transform 0.38s cubic-bezier(0.28, 0.11, 0.32, 1), box-shadow 0.38s cubic-bezier(0.28, 0.11, 0.32, 1);
     }
-
-    .apple-grid .tile {
-      aspect-ratio: 16 / 10;
-    }
-
-    .tile:hover {
-      transform: scale(1.014);
-      box-shadow: var(--card-shadow-hover);
-      z-index: 2;
-    }
-
-    .tile:focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 3px;
-    }
+    .apple-grid .tile { aspect-ratio: 16 / 10; }
+    .tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
     .tile-img {
       display: block;
@@ -535,9 +520,7 @@
       transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.28, 0.11, 0.32, 1);
     }
     .tile-img.loaded { opacity: 1; }
-    .tile:hover .tile-img.loaded { transform: scale(1.028); }
 
-    /* 仅在悬停时显现的极简磨砂信息条（默认 100% 纯画面） */
     .tile-hud {
       position: absolute;
       left: 10px;
@@ -546,8 +529,8 @@
       padding: 8px 10px 8px 12px;
       border-radius: 12px;
       background: rgba(20, 20, 22, 0.62);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
       backdrop-filter: saturate(180%) blur(18px);
-      -webkit-backdrop-filter: saturate(180%) blur(180%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
@@ -560,10 +543,39 @@
       pointer-events: none;
     }
 
-    .tile:hover .tile-hud,
-    .tile:focus-visible .tile-hud {
-      opacity: 1;
-      transform: translateY(0);
+    @media (hover: hover) and (pointer: fine) {
+      .tile:hover {
+        transform: scale(1.014);
+        box-shadow: var(--card-shadow-hover);
+        z-index: 2;
+      }
+      .tile:hover .tile-img.loaded { transform: scale(1.028); }
+      .tile:hover .tile-hud,
+      .tile:focus-visible .tile-hud {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 触摸设备：禁用黏滞 hover，提供轻巧无干扰的角标 */
+    .tile-badge-touch {
+      display: none;
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    @media (hover: none) {
+      .tile-hud { display: none; }
+      .tile-badge-touch { display: inline-block; }
+      .tile:active { transform: scale(0.985); transition-duration: 0.12s; }
     }
 
     .tile-hud-text {
@@ -576,7 +588,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .tile-hud-no { font-weight: 600; }
     .tile-hud-spec { color: rgba(255, 255, 255, 0.78); font-size: 11.5px; }
 
@@ -594,24 +605,17 @@
     }
     .tile-hud-btn:hover { background: rgba(255, 255, 255, 0.34); }
 
-    /* 空状态 */
     .empty {
       padding: 96px 20px;
       text-align: center;
       color: var(--text-2);
     }
-    .empty .apple-btn {
-      margin-top: 14px;
-      background: var(--surface-2);
-      color: var(--text);
-    }
-    .empty .apple-btn:hover { opacity: 0.85; }
+    .empty .apple-btn { margin-top: 14px; background: var(--surface-2); color: var(--text); }
 
-    /* Apple 简洁页脚 */
     .footer {
       border-top: 1px solid var(--divider);
       background: var(--bg-alt);
-      padding: 20px clamp(16px, 3vw, 32px);
+      padding: 20px clamp(14px, 3vw, 32px) calc(20px + env(safe-area-inset-bottom));
     }
     .footer-inner {
       max-width: 1440px;
@@ -622,21 +626,19 @@
       font-size: 12px;
       color: var(--text-3);
     }
-    .footer a {
-      color: var(--text-2);
-      text-decoration: none;
-    }
-    .footer a:hover {
-      color: var(--text);
-      text-decoration: underline;
-    }
+    .footer a { color: var(--text-2); text-decoration: none; }
+    .footer a:hover { color: var(--text); text-decoration: underline; }
 
     /* ==========================================================
-       Apple Photos / macOS Quick Look 风格灯箱
+       灯箱（100dvh 适配 iOS Safari / 微信；支持双指捏合与滑动切图）
        ========================================================== */
     .lightbox {
       position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
       inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -649,12 +651,12 @@
     .lb-top {
       position: relative;
       z-index: 6;
-      height: 60px;
-      padding: 0 18px;
+      min-height: 60px;
+      padding: env(safe-area-inset-top) 16px 0;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -667,8 +669,8 @@
       padding: 0 6px;
       border-radius: 999px;
       background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
       border: 1px solid var(--glass-border);
       display: inline-flex;
       align-items: center;
@@ -701,6 +703,50 @@
       margin: 0 4px;
     }
 
+    .lb-pill {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid var(--glass-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .lb-spinner {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.8px solid var(--divider);
+      border-top-color: var(--blue);
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .lb-round {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      display: inline-grid;
+      place-items: center;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+    .lb-round:hover { background: var(--glass-hover); }
+    .lb-round:active { transform: scale(0.92); }
+
     .lb-stage {
       position: relative;
       flex: 1;
@@ -712,6 +758,7 @@
       overflow: hidden;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     .lb-frame {
@@ -740,52 +787,7 @@
       transition: transform 0.22s cubic-bezier(0.28, 0.11, 0.32, 1);
     }
     .lb-frame.dragging .lb-img { transition: none; }
-    html[data-theme="dark"] .lb-img {
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
-    }
-
-    .lb-pill {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .lb-spinner {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1.8px solid var(--divider);
-      border-top-color: var(--blue);
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .lb-round {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      display: inline-grid;
-      place-items: center;
-      transition: background-color 0.16s ease, transform 0.12s ease;
-    }
-    .lb-round:hover { background: var(--glass-hover); }
-    .lb-round:active { transform: scale(0.92); }
+    html[data-theme="dark"] .lb-img { box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65); }
 
     .lb-scale-hud {
       position: fixed;
@@ -796,8 +798,8 @@
       padding: 8px 18px;
       border-radius: 999px;
       background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
       border: 1px solid var(--glass-border);
       color: var(--text);
       font-size: 16px;
@@ -821,8 +823,8 @@
       height: 44px;
       border-radius: 50%;
       background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
       border: 1px solid var(--glass-border);
       color: var(--text);
       display: grid;
@@ -837,7 +839,7 @@
     .lb-bottom {
       position: relative;
       z-index: 4;
-      padding: 12px 20px calc(18px + env(safe-area-inset-bottom));
+      padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
       display: flex;
       justify-content: center;
       flex-shrink: 0;
@@ -848,8 +850,8 @@
       padding: 6px 6px 6px 18px;
       border-radius: 999px;
       background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
       border: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
@@ -869,12 +871,7 @@
     }
     .lb-spec-line strong { color: var(--text); font-weight: 600; }
 
-    .lb-dock-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .lb-dock-btns { display: flex; align-items: center; gap: 6px; }
     .dock-btn {
       height: 32px;
       padding: 0 14px;
@@ -888,24 +885,20 @@
       transition: background-color 0.16s ease;
     }
     .dock-btn:hover { background: var(--surface-2); }
-    .dock-btn.primary {
-      background: var(--blue);
-      color: #ffffff;
-    }
+    .dock-btn.primary { background: var(--blue); color: #ffffff; }
     .dock-btn.primary:hover { background: var(--blue-hover); }
 
-    /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 28px;
+      bottom: calc(28px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       z-index: 160;
       padding: 9px 18px;
       border-radius: 999px;
       background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
       border: 1px solid var(--glass-border);
       color: var(--text);
       font-size: 13px;
@@ -914,7 +907,17 @@
       pointer-events: none;
     }
 
-    /* 响应式 */
+    /* 不支持 backdrop-filter 的老浏览器：自动提升底色不透明度保障可读性 */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .globalnav, .search-drawer { background: var(--nav-bg-solid); }
+      .lb-toolbar, .lb-pill, .lb-round, .lb-arrow, .lb-dock, .lb-scale-hud, .toast {
+        background: var(--glass-bg-solid);
+      }
+      .apple-btn-glass { background: rgba(0, 0, 0, 0.52); }
+      .tile-hud { background: rgba(20, 20, 22, 0.88); }
+    }
+
+    /* 响应式断点 */
     @media (max-width: 1120px) {
       .apple-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
       .apple-masonry { column-count: 2; column-gap: 16px; }
@@ -925,105 +928,68 @@
       .nav-inner { grid-template-columns: auto auto; justify-content: space-between; }
       .nav-links { display: none; }
       .mobile-segmented { display: flex; }
-      .lb-stage { padding: 8px 14px; }
-      .lb-img { max-width: calc(100vw - 28px); }
-      .lb-pill {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .lb-spinner {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1.8px solid var(--divider);
-      border-top-color: var(--blue);
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .lb-round {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      display: inline-grid;
-      place-items: center;
-      transition: background-color 0.16s ease, transform 0.12s ease;
-    }
-    .lb-round:hover { background: var(--glass-hover); }
-    .lb-round:active { transform: scale(0.92); }
-
-    .lb-scale-hud {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 8;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: saturate(180%) blur(24px);
-      -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
-      pointer-events: none;
-      animation: scaleHudIn 0.16s ease;
-    }
-    @keyframes scaleHudIn {
-      from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
-      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    .lb-arrow { width: 38px; height: 38px; }
-      .lb-prev { left: 10px; }
-      .lb-next { right: 10px; }
+      .lb-stage { padding: 8px 12px; }
+      .lb-arrow { width: 38px; height: 38px; }
+      .lb-prev { left: 8px; }
+      .lb-next { right: 8px; }
     }
 
     @media (max-width: 560px) {
-      .apple-grid { grid-template-columns: 1fr; gap: 14px; }
-      .apple-masonry { column-count: 1; }
-      .showcase { aspect-ratio: 4 / 3; min-height: 240px; border-radius: 16px; }
-      .showcase-bar { padding: 16px; }
+      .apple-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .apple-masonry { column-count: 2; column-gap: 10px; }
+      .apple-masonry .tile { margin-bottom: 10px; }
+      .showcase { aspect-ratio: 4 / 3; min-height: 220px; border-radius: 16px; margin-bottom: 20px; }
+      .showcase-bar { padding: 14px 16px; }
       .showcase-actions .apple-btn-glass { display: none; }
-      .tile { border-radius: 14px; }
+      .tile { border-radius: 12px; }
       .hide-xs { display: none; }
-      .lb-dock { border-radius: 20px; padding: 10px 12px; gap: 10px; }
+      .lb-top { padding: env(safe-area-inset-top) 10px 0; gap: 6px; }
+      .lb-toolbar { height: 34px; padding: 0 4px; }
+      .lb-tb-btn.zoom-readout { min-width: 42px; font-size: 11.5px; }
+      .lb-pill { height: 34px; padding: 0 10px; font-size: 11.5px; }
+      .lb-round { width: 34px; height: 34px; }
+      .lb-arrow { display: none; }
+      .lb-dock { border-radius: 18px; padding: 8px 12px; gap: 8px; width: 100%; }
+      .lb-spec-line { font-size: 11.5px; gap: 8px; }
+      .lb-dock-btns { width: 100%; justify-content: center; }
+      .dock-btn { flex: 1; justify-content: center; }
+    }
+
+    /* 横屏矮屏幕（手机横拿） */
+    @media (max-height: 460px) and (orientation: landscape) {
+      .lb-top { min-height: 46px; }
+      .lb-bottom { padding: 6px 14px calc(8px + env(safe-area-inset-bottom)); }
+      .lb-dock { padding: 4px 6px 4px 14px; }
     }
   </style>
-
-  <!-- Vue 3.5.48 正式版 CDN（defer + SRI） -->
-  <script
-    src="https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.global.prod.js"
-    integrity="sha384-MEKlxmyEkre22xYo0/89HAPNUXQBZzPuW+vG+2gDdv9wGGt0pIVOINMTvMcZBCuy"
-    crossorigin="anonymous"
-    defer
-  ></script>
-  <script src="./assets/app.js" defer></script>
 </head>
 <body>
+  <!-- 无 JS / IE11 / CDN 失败时的优雅静态兜底列表 -->
+  <div class="fallback-panel" id="fallback">
+    <h1>Gallery</h1>
+    <p>当前浏览器不支持现代脚本特性或脚本暂未加载，可直接浏览下方原图：</p>
+    <ul class="fallback-links" id="fallback-links">
+      <li><a href="./imgs/1.jpg">01.jpg</a></li><li><a href="./imgs/2.jpg">02.jpg</a></li>
+      <li><a href="./imgs/3.jpg">03.jpg</a></li><li><a href="./imgs/4.jpg">04.jpg</a></li>
+      <li><a href="./imgs/5.jpg">05.jpg</a></li><li><a href="./imgs/6.jpg">06.jpg</a></li>
+      <li><a href="./imgs/7.jpg">07.jpg</a></li><li><a href="./imgs/8.jpg">08.jpg (8K)</a></li>
+      <li><a href="./imgs/9.jpg">09.jpg</a></li><li><a href="./imgs/10.jpg">10.jpg</a></li>
+      <li><a href="./imgs/11.jpg">11.jpg</a></li><li><a href="./imgs/12.jpg">12.jpg</a></li>
+      <li><a href="./imgs/13.jpg">13.jpg</a></li><li><a href="./imgs/14.jpg">14.jpg</a></li>
+      <li><a href="./imgs/15.jpg">15.jpg</a></li><li><a href="./imgs/16.jpg">16.jpg (5K)</a></li>
+      <li><a href="./imgs/17.jpg">17.jpg</a></li><li><a href="./imgs/18.jpg">18.jpg</a></li>
+      <li><a href="./imgs/19.jpg">19.jpg</a></li><li><a href="./imgs/20.jpg">20.jpg</a></li>
+      <li><a href="./imgs/21.jpg">21.jpg</a></li><li><a href="./imgs/22.jpg">22.jpg</a></li>
+      <li><a href="./imgs/23.jpg">23.jpg</a></li><li><a href="./imgs/24.jpg">24.jpg</a></li>
+      <li><a href="./imgs/25.jpg">25.jpg</a></li><li><a href="./imgs/26.jpg">26.jpg</a></li>
+      <li><a href="./imgs/27.jpg">27.jpg</a></li><li><a href="./imgs/28.jpg">28.jpg</a></li>
+      <li><a href="./imgs/29.jpg">29.jpg</a></li><li><a href="./imgs/30.jpg">30.jpg</a></li>
+      <li><a href="./imgs/31.jpg">31.jpg</a></li><li><a href="./imgs/32.jpg">32.jpg</a></li>
+    </ul>
+  </div>
+  <noscript><style>.fallback-panel{display:block}#app{display:none}</style></noscript>
+
   <div id="app" v-cloak>
-    <!-- 顶部半透明全局导航 -->
     <header class="globalnav">
       <div class="nav-inner">
         <a class="nav-brand" href="./" @click.prevent="resetFilters">Gallery</a>
@@ -1061,7 +1027,6 @@
       </div>
     </header>
 
-    <!-- 可收起搜索栏 -->
     <div v-if="searchOpen" class="search-drawer">
       <div class="search-drawer-inner">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1081,7 +1046,6 @@
     </div>
 
     <main class="page-main">
-      <!-- 移动端分段筛选 -->
       <div class="mobile-segmented" role="tablist">
         <button
           v-for="f in filters"
@@ -1094,7 +1058,6 @@
         </button>
       </div>
 
-      <!-- 主视觉画幅（8K #08，默认全部无搜索时呈现） -->
       <section
         v-if="heroItem"
         class="showcase"
@@ -1106,13 +1069,14 @@
       >
         <img
           class="showcase-img"
-          src="./thumbs/8-hero.webp"
+          :src="heroSrc"
           width="1600"
           height="900"
           :alt="heroItem.name"
           loading="eager"
           fetchpriority="high"
           decoding="async"
+          @error="onHeroError"
         >
         <div class="showcase-scrim" aria-hidden="true"></div>
         <div class="showcase-bar">
@@ -1127,7 +1091,6 @@
         </div>
       </section>
 
-      <!-- 分区标题与视图控制 -->
       <div class="section-head">
         <h1 class="section-title">
           {{ activeFilterLabel }}
@@ -1158,7 +1121,6 @@
         </div>
       </div>
 
-      <!-- 纯净无边框画廊网格 -->
       <section v-if="gridItems.length" :class="viewMode === 'grid' ? 'apple-grid' : 'apple-masonry'" aria-live="polite">
         <figure
           v-for="(item, idx) in gridItems"
@@ -1177,14 +1139,17 @@
           <img
             class="tile-img"
             :class="{ loaded: loadedIds[item.id] }"
-            :src="item.thumb"
+            :src="fallbackSrcs[item.id] || item.thumb"
             :width="item.tw"
             :height="item.th"
             :alt="item.name"
             :loading="idx < 6 ? 'eager' : 'lazy'"
             decoding="async"
             @load="markLoaded(item.id)"
+            @error="onThumbError(item)"
           >
+
+          <span v-if="item.badge" class="tile-badge-touch">{{ item.badge }}</span>
 
           <figcaption class="tile-hud">
             <span class="tile-hud-text">
@@ -1209,7 +1174,7 @@
       </div>
     </footer>
 
-    <!-- Apple 风格磨砂悬浮灯箱（缩放/拖拽/旋转/翻转/重置/幻灯片/全屏） -->
+    <!-- 灯箱 -->
     <div
       v-if="activeItem"
       ref="lightboxEl"
@@ -1233,7 +1198,7 @@
             <button type="button" class="lb-tb-btn" @click="zoomStep('out')" :disabled="scale <= 0.25" title="缩小 (-)" aria-label="缩小">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
             </button>
-            <button type="button" class="lb-tb-btn zoom-readout" @click="toggleZoom100" title="重置 / 切换 200% (0)">
+            <button type="button" class="lb-tb-btn zoom-readout" @click="toggleZoom100" title="重置 / 200% (0)">
               {{ Math.round(scale * 100) }}%
             </button>
             <button type="button" class="lb-tb-btn" @click="zoomStep('in')" :disabled="scale >= 5" title="放大 (+)" aria-label="放大">
@@ -1258,14 +1223,14 @@
               <svg v-if="!playing" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
             </button>
-            <button v-if="isTransformed" type="button" class="lb-tb-btn hide-xs" @click="resetTransform" title="重置视图 (0)" aria-label="重置视图">
+            <button v-if="isTransformed" type="button" class="lb-tb-btn hide-xs" @click="resetTransform" title="重置 (0)" aria-label="重置">
               重置
             </button>
           </div>
         </div>
 
         <div class="lb-top-right" @mousedown.prevent>
-          <button type="button" class="lb-round hide-xs" @click="toggleFullscreen" :title="isFullscreen ? '退出全屏 (F)' : '全屏 (F)'" aria-label="全屏">
+          <button v-if="canFullscreen" type="button" class="lb-round hide-xs" @click="toggleFullscreen" :title="isFullscreen ? '退出全屏 (F)' : '全屏 (F)'" aria-label="全屏">
             <svg v-if="!isFullscreen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
             </svg>
@@ -1281,7 +1246,15 @@
         </div>
       </div>
 
-      <div ref="stageEl" class="lb-stage" @click.self="closeLightbox">
+      <div
+        ref="stageEl"
+        class="lb-stage"
+        @click.self="closeLightbox"
+        @touchstart="onTouchStart"
+        @touchmove="onTouchMove"
+        @touchend="onTouchEnd"
+        @touchcancel="onTouchEnd"
+      >
         <button v-if="filteredItems.length > 1" type="button" class="lb-arrow lb-prev" @mousedown.prevent @click="step(-1)" aria-label="上一张">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
@@ -1300,7 +1273,7 @@
           <img
             ref="lbImgEl"
             class="lb-img"
-            :src="origReady ? activeItem.src : activeItem.thumb"
+            :src="origReady ? activeItem.src : (fallbackSrcs[activeItem.id] || activeItem.thumb)"
             :alt="activeItem.name"
             :style="imgTransformStyle"
             decoding="async"
@@ -1322,7 +1295,7 @@
           <div class="lb-spec-line">
             <strong>{{ activeItem.name }}</strong>
             <span>{{ activeItem.w }} × {{ activeItem.h }}</span>
-            <span>{{ formatSize(activeItem.size) }}</span>
+            <span class="hide-xs">{{ formatSize(activeItem.size) }}</span>
           </div>
           <div class="lb-dock-btns">
             <button type="button" class="dock-btn" @click="copyUrl(activeItem)" title="快捷键 C">复制</button>
@@ -1335,5 +1308,50 @@
 
     <div v-if="toast" class="toast" role="status" aria-live="polite">{{ toast }}</div>
   </div>
+
+  <!-- 双 CDN 容灾加载 Vue 3.5.48（jsDelivr → unpkg → 静态降级列表） -->
+  <script>
+    (function () {
+      var doc = document.documentElement;
+      if (doc.className.indexOf('legacy-mode') !== -1) return;
+
+      function loadScript(src, integrity, onOk, onErr) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.defer = true;
+        if (integrity) {
+          s.integrity = integrity;
+          s.crossOrigin = 'anonymous';
+        }
+        s.onload = onOk;
+        s.onerror = onErr;
+        document.body.appendChild(s);
+      }
+
+      function bootApp() {
+        if (!window.Vue) {
+          doc.className += ' cdn-failed';
+          return;
+        }
+        loadScript('./assets/app.js', '', function () {}, function () {
+          doc.className += ' cdn-failed';
+        });
+      }
+
+      loadScript(
+        'https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.global.prod.js',
+        'sha384-MEKlxmyEkre22xYo0/89HAPNUXQBZzPuW+vG+2gDdv9wGGt0pIVOINMTvMcZBCuy',
+        bootApp,
+        function () {
+          loadScript(
+            'https://unpkg.com/vue@3.5.48/dist/vue.global.prod.js',
+            '',
+            bootApp,
+            function () { doc.className += ' cdn-failed'; }
+          );
+        }
+      );
+    })();
+  </script>
 </body>
 </html>

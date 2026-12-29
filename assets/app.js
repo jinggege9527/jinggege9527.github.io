@@ -37,6 +37,11 @@
       const stageEl = ref(null);
       const lbImgEl = ref(null);
       const loadedIds = reactive({});
+      const fallbackSrcs = reactive({});
+      const heroSrc = ref('./thumbs/8-hero.webp');
+      const canFullscreen = ref(Boolean(
+        document.fullscreenEnabled || document.webkitFullscreenEnabled
+      ));
       const activeIndex = ref(-1);
       const scale = ref(1);
       const tx = ref(0);
@@ -57,6 +62,11 @@
       let dragStartY = 0;
       let dragBaseX = 0;
       let dragBaseY = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeActive = false;
 
       // Arco Design 非线性阶梯缩放表（25% – 500%）
       const SCALE_STEPS = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500].map((v) => +(v / 100).toFixed(2));
@@ -167,6 +177,18 @@
         loadedIds[id] = true;
       }
 
+      function onThumbError(item) {
+        if (!fallbackSrcs[item.id]) {
+          fallbackSrcs[item.id] = item.src;
+        }
+      }
+
+      function onHeroError() {
+        if (heroSrc.value !== './imgs/8.jpg') {
+          heroSrc.value = './imgs/8.jpg';
+        }
+      }
+
       function setView(mode) {
         viewMode.value = mode;
         writeStore('gallery-view', mode);
@@ -223,21 +245,30 @@
         return CANONICAL_BASE + 'imgs/' + item.name;
       }
 
-      async function copyUrl(item) {
-        const url = absoluteUrl(item);
+      function legacyCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function copyUrl(item) {
+        var url = absoluteUrl(item);
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(
+            function () { showToast('已复制'); },
+            function () {
+              try { legacyCopy(url); showToast('已复制'); } catch (_) { showToast('复制失败'); }
+            }
+          );
+          return;
+        }
         try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(url);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = url;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
+          legacyCopy(url);
           showToast('已复制');
         } catch (_) {
           showToast('复制失败');
@@ -377,7 +408,7 @@
       }
 
       function onPointerDown(e) {
-        if (scale.value <= 1 || e.button !== 0) return;
+        if (e.pointerType === 'touch' || scale.value <= 1 || e.button !== 0) return;
         dragging.value = true;
         dragStartX = e.clientX;
         dragStartY = e.clientY;
@@ -400,6 +431,76 @@
         fixTranslateBounds();
       }
 
+      function getTouchDistance(t1, t2) {
+        var dx = t2.clientX - t1.clientX;
+        var dy = t2.clientY - t1.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+
+      function onTouchStart(e) {
+        if (!e.touches) return;
+        if (e.touches.length === 2) {
+          swipeActive = false;
+          dragging.value = true;
+          pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+          pinchStartScale = scale.value;
+        } else if (e.touches.length === 1) {
+          if (scale.value > 1) {
+            swipeActive = false;
+            dragging.value = true;
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            dragBaseX = tx.value;
+            dragBaseY = ty.value;
+          } else {
+            swipeActive = true;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+          }
+        }
+      }
+
+      function onTouchMove(e) {
+        if (!e.touches) return;
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          if (e.cancelable) e.preventDefault();
+          var dist = getTouchDistance(e.touches[0], e.touches[1]);
+          var next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number((pinchStartScale * (dist / pinchStartDist)).toFixed(3))));
+          scale.value = next;
+          showScaleHud();
+        } else if (e.touches.length === 1 && dragging.value && scale.value > 1) {
+          if (e.cancelable) e.preventDefault();
+          tx.value = dragBaseX + (e.touches[0].clientX - dragStartX);
+          ty.value = dragBaseY + (e.touches[0].clientY - dragStartY);
+        }
+      }
+
+      function onTouchEnd(e) {
+        if (pinchStartDist > 0 && (!e.touches || e.touches.length < 2)) {
+          pinchStartDist = 0;
+          dragging.value = false;
+          if (scale.value <= 1) {
+            tx.value = 0;
+            ty.value = 0;
+          } else {
+            fixTranslateBounds();
+          }
+          return;
+        }
+        if (dragging.value) {
+          dragging.value = false;
+          fixTranslateBounds();
+        }
+        if (swipeActive && e.changedTouches && e.changedTouches.length === 1) {
+          var dx = e.changedTouches[0].clientX - swipeStartX;
+          var dy = e.changedTouches[0].clientY - swipeStartY;
+          swipeActive = false;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            step(dx < 0 ? 1 : -1);
+          }
+        }
+      }
+
       function stopSlideshow() {
         playing.value = false;
         if (slideTimer) {
@@ -418,15 +519,18 @@
       }
 
       function toggleFullscreen() {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        } else if (lightboxEl.value && lightboxEl.value.requestFullscreen) {
-          lightboxEl.value.requestFullscreen().catch(() => {});
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else if (lightboxEl.value) {
+          if (lightboxEl.value.requestFullscreen) lightboxEl.value.requestFullscreen().catch(function () {});
+          else if (lightboxEl.value.webkitRequestFullscreen) lightboxEl.value.webkitRequestFullscreen();
         }
       }
 
       function onFullscreenChange() {
-        isFullscreen.value = Boolean(document.fullscreenElement);
+        isFullscreen.value = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       }
 
       function openLightbox(idx) {
@@ -517,6 +621,7 @@
       onMounted(() => {
         window.addEventListener('keydown', onKeydown);
         document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onFullscreenChange);
         if (mediaQuery) {
           if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemThemeChange);
           else if (mediaQuery.addListener) mediaQuery.addListener(onSystemThemeChange);
@@ -526,6 +631,7 @@
       onUnmounted(() => {
         window.removeEventListener('keydown', onKeydown);
         document.removeEventListener('fullscreenchange', onFullscreenChange);
+        document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
         stopSlideshow();
         if (mediaQuery) {
           if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', onSystemThemeChange);
@@ -551,6 +657,9 @@
         stageEl,
         lbImgEl,
         loadedIds,
+        fallbackSrcs,
+        heroSrc,
+        canFullscreen,
         activeIndex,
         activeItem,
         heroItem,
@@ -570,6 +679,8 @@
         pad,
         formatSize,
         markLoaded,
+        onThumbError,
+        onHeroError,
         setView,
         cycleThemeMode,
         toggleSearch,
@@ -588,6 +699,9 @@
         onPointerDown,
         onPointerMove,
         onPointerUp,
+        onTouchStart,
+        onTouchMove,
+        onTouchEnd,
         toggleSlideshow,
         toggleFullscreen,
       };
