@@ -39,6 +39,7 @@
       const loadedIds = reactive({});
       const fallbackSrcs = reactive({});
       const heroSrc = ref('./thumbs/8-hero.webp');
+      const heroLoaded = ref(false);
       const canFullscreen = ref(Boolean(
         document.fullscreenEnabled || document.webkitFullscreenEnabled
       ));
@@ -619,6 +620,7 @@
       }
 
       onMounted(() => {
+        document.documentElement.classList.add('app-ready');
         window.addEventListener('keydown', onKeydown);
         document.addEventListener('fullscreenchange', onFullscreenChange);
         document.addEventListener('webkitfullscreenchange', onFullscreenChange);
@@ -659,6 +661,7 @@
         loadedIds,
         fallbackSrcs,
         heroSrc,
+        heroLoaded,
         canFullscreen,
         activeIndex,
         activeItem,

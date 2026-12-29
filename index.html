@@ -124,33 +124,140 @@
 
     [v-cloak] { display: none; }
 
-    /* 旧版浏览器 / CDN 不可用 / 无 JS 兜底面板 */
+    /* 苹果风骨架屏 shimmer（尊重 prefers-reduced-motion） */
+    @keyframes appleShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .skel-block {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border-radius: var(--radius);
+    }
+    .skel-block::after,
+    .tile.is-loading::before,
+    .showcase.is-loading::before {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        100deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 80%
+      );
+      transform: translateX(-100%);
+      animation: appleShimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    html[data-theme="dark"] .skel-block::after,
+    html[data-theme="dark"] .tile.is-loading::before,
+    html[data-theme="dark"] .showcase.is-loading::before {
+      background: linear-gradient(
+        100deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 80%
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skel-block::after,
+      .tile.is-loading::before,
+      .showcase.is-loading::before {
+        animation: none;
+        display: none;
+      }
+    }
+
+    /* 首屏页面骨架（Vue 挂载前显示，挂载后由 .app-ready 自动隐藏） */
+    .page-skeleton {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 32px) 48px;
+    }
+    html.app-ready .page-skeleton,
+    html.legacy-mode .page-skeleton,
+    html.cdn-failed .page-skeleton { display: none; }
+
+    .skel-nav {
+      height: 48px;
+      margin: 0 calc(-1 * clamp(14px, 3vw, 32px)) clamp(16px, 2.6vw, 32px);
+      padding: 0 clamp(14px, 3vw, 32px);
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .skel-line { height: 14px; border-radius: 999px; background: var(--surface-2); }
+    .skel-hero {
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      max-height: 60vh;
+      max-height: 60dvh;
+      min-height: 260px;
+      border-radius: var(--radius-lg);
+      margin-bottom: clamp(22px, 3vw, 40px);
+    }
+    .skel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .skel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .skel-card { aspect-ratio: 16 / 10; border-radius: var(--radius); }
+
+    @media (max-width: 1120px) {
+      .skel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .skel-hero { aspect-ratio: 16 / 9; }
+    }
+    @media (max-width: 560px) {
+      .skel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .skel-hero { aspect-ratio: 4 / 3; min-height: 220px; border-radius: 16px; }
+      .skel-card { border-radius: 12px; }
+    }
+
+    /* 旧版浏览器 / CDN 不可用 / 无 JS 兜底面板（苹果极简风格） */
     .fallback-panel {
       display: none;
-      max-width: 960px;
-      margin: 48px auto;
+      max-width: 1120px;
+      margin: 40px auto 64px;
       padding: 0 20px;
       color: #1d1d1f;
-      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     }
     html.legacy-mode .fallback-panel,
     html.cdn-failed .fallback-panel { display: block; }
     html.legacy-mode #app,
     html.cdn-failed #app { display: none; }
+    .fallback-head {
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
     .fallback-panel h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
+      margin: 0 0 6px;
+      font-size: 28px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
     .fallback-panel p {
-      margin: 0 0 20px;
+      margin: 0;
       color: #6e6e73;
       font-size: 14px;
+      line-height: 1.5;
     }
     .fallback-links {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 10px;
       list-style: none;
       margin: 0;
@@ -158,19 +265,29 @@
     }
     .fallback-links a {
       display: block;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 13px 12px;
+      border-radius: 12px;
       background: #f5f5f7;
-      color: #0071e3;
+      color: #1d1d1f;
       text-decoration: none;
       text-align: center;
       font-size: 13px;
       font-weight: 500;
+      transition: background-color 0.15s ease;
     }
-    .fallback-links a:hover { background: #e8e8ed; }
+    .fallback-links a span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #6e6e73;
+    }
+    .fallback-links a:hover { background: #e8e8ed; color: #0071e3; }
     html[data-theme="dark"] .fallback-panel { color: #f5f5f7; }
+    html[data-theme="dark"] .fallback-head { border-bottom-color: rgba(255, 255, 255, 0.12); }
     html[data-theme="dark"] .fallback-panel p { color: #a1a1a6; }
-    html[data-theme="dark"] .fallback-links a { background: #1c1c1e; color: #2997ff; }
+    html[data-theme="dark"] .fallback-links a { background: #1c1c1e; color: #f5f5f7; }
+    html[data-theme="dark"] .fallback-links a span { color: #86868b; }
+    html[data-theme="dark"] .fallback-links a:hover { background: #2c2c2e; color: #2997ff; }
 
     button, input, select { font: inherit; color: inherit; }
     button { border: 0; background: transparent; padding: 0; cursor: pointer; }
@@ -964,30 +1081,54 @@
   </style>
 </head>
 <body>
+  <!-- 首屏页面骨架屏（Vue 挂载完成后自动无缝消失） -->
+  <div class="page-skeleton" aria-hidden="true">
+    <div class="skel-nav">
+      <div class="skel-line" style="width:68px;height:16px;"></div>
+      <div class="skel-line hide-xs" style="width:200px;height:12px;"></div>
+      <div class="skel-line" style="width:86px;height:14px;"></div>
+    </div>
+    <div class="skel-block skel-hero"></div>
+    <div class="skel-head">
+      <div class="skel-line" style="width:92px;height:22px;"></div>
+      <div class="skel-line" style="width:168px;height:30px;"></div>
+    </div>
+    <div class="skel-grid">
+      <div class="skel-block skel-card"></div>
+      <div class="skel-block skel-card"></div>
+      <div class="skel-block skel-card"></div>
+      <div class="skel-block skel-card"></div>
+      <div class="skel-block skel-card"></div>
+      <div class="skel-block skel-card"></div>
+    </div>
+  </div>
+
   <!-- 无 JS / IE11 / CDN 失败时的优雅静态兜底列表 -->
   <div class="fallback-panel" id="fallback">
-    <h1>Gallery</h1>
-    <p>当前浏览器不支持现代脚本特性或脚本暂未加载，可直接浏览下方原图：</p>
+    <div class="fallback-head">
+      <h1>Gallery</h1>
+      <p>当前浏览器不支持现代脚本特性或脚本暂未加载，已切换为兼容浏览模式，点击可直接查看原图。</p>
+    </div>
     <ul class="fallback-links" id="fallback-links">
-      <li><a href="./imgs/1.jpg">01.jpg</a></li><li><a href="./imgs/2.jpg">02.jpg</a></li>
-      <li><a href="./imgs/3.jpg">03.jpg</a></li><li><a href="./imgs/4.jpg">04.jpg</a></li>
-      <li><a href="./imgs/5.jpg">05.jpg</a></li><li><a href="./imgs/6.jpg">06.jpg</a></li>
-      <li><a href="./imgs/7.jpg">07.jpg</a></li><li><a href="./imgs/8.jpg">08.jpg (8K)</a></li>
-      <li><a href="./imgs/9.jpg">09.jpg</a></li><li><a href="./imgs/10.jpg">10.jpg</a></li>
-      <li><a href="./imgs/11.jpg">11.jpg</a></li><li><a href="./imgs/12.jpg">12.jpg</a></li>
-      <li><a href="./imgs/13.jpg">13.jpg</a></li><li><a href="./imgs/14.jpg">14.jpg</a></li>
-      <li><a href="./imgs/15.jpg">15.jpg</a></li><li><a href="./imgs/16.jpg">16.jpg (5K)</a></li>
-      <li><a href="./imgs/17.jpg">17.jpg</a></li><li><a href="./imgs/18.jpg">18.jpg</a></li>
-      <li><a href="./imgs/19.jpg">19.jpg</a></li><li><a href="./imgs/20.jpg">20.jpg</a></li>
-      <li><a href="./imgs/21.jpg">21.jpg</a></li><li><a href="./imgs/22.jpg">22.jpg</a></li>
-      <li><a href="./imgs/23.jpg">23.jpg</a></li><li><a href="./imgs/24.jpg">24.jpg</a></li>
-      <li><a href="./imgs/25.jpg">25.jpg</a></li><li><a href="./imgs/26.jpg">26.jpg</a></li>
-      <li><a href="./imgs/27.jpg">27.jpg</a></li><li><a href="./imgs/28.jpg">28.jpg</a></li>
-      <li><a href="./imgs/29.jpg">29.jpg</a></li><li><a href="./imgs/30.jpg">30.jpg</a></li>
-      <li><a href="./imgs/31.jpg">31.jpg</a></li><li><a href="./imgs/32.jpg">32.jpg</a></li>
+      <li><a href="./imgs/1.jpg">01<span>2880 × 1800</span></a></li><li><a href="./imgs/2.jpg">02<span>2560 × 1080</span></a></li>
+      <li><a href="./imgs/3.jpg">03<span>1920 × 1200</span></a></li><li><a href="./imgs/4.jpg">04<span>2092 × 1081</span></a></li>
+      <li><a href="./imgs/5.jpg">05<span>1920 × 1200</span></a></li><li><a href="./imgs/6.jpg">06<span>1800 × 810</span></a></li>
+      <li><a href="./imgs/7.jpg">07<span>4K</span></a></li><li><a href="./imgs/8.jpg">08<span>8K 原图</span></a></li>
+      <li><a href="./imgs/9.jpg">09<span>4K</span></a></li><li><a href="./imgs/10.jpg">10<span>4K+</span></a></li>
+      <li><a href="./imgs/11.jpg">11<span>4K</span></a></li><li><a href="./imgs/12.jpg">12<span>2560 × 1080</span></a></li>
+      <li><a href="./imgs/13.jpg">13<span>1920 × 1080</span></a></li><li><a href="./imgs/14.jpg">14<span>1920 × 1200</span></a></li>
+      <li><a href="./imgs/15.jpg">15<span>1600 × 1067</span></a></li><li><a href="./imgs/16.jpg">16<span>5K</span></a></li>
+      <li><a href="./imgs/17.jpg">17<span>4K</span></a></li><li><a href="./imgs/18.jpg">18<span>2560 × 1600</span></a></li>
+      <li><a href="./imgs/19.jpg">19<span>1850 × 850</span></a></li><li><a href="./imgs/20.jpg">20<span>2560 × 1080</span></a></li>
+      <li><a href="./imgs/21.jpg">21<span>2400 × 1560</span></a></li><li><a href="./imgs/22.jpg">22<span>3689 × 2193</span></a></li>
+      <li><a href="./imgs/23.jpg">23<span>2400 × 1560</span></a></li><li><a href="./imgs/24.jpg">24<span>4K</span></a></li>
+      <li><a href="./imgs/25.jpg">25<span>1920 × 1175</span></a></li><li><a href="./imgs/26.jpg">26<span>1920 × 1038</span></a></li>
+      <li><a href="./imgs/27.jpg">27<span>1920 × 1038</span></a></li><li><a href="./imgs/28.jpg">28<span>2400 × 1317</span></a></li>
+      <li><a href="./imgs/29.jpg">29<span>3615 × 2549</span></a></li><li><a href="./imgs/30.jpg">30<span>2336 × 1338</span></a></li>
+      <li><a href="./imgs/31.jpg">31<span>1777 × 1095</span></a></li><li><a href="./imgs/32.jpg">32<span>4K</span></a></li>
     </ul>
   </div>
-  <noscript><style>.fallback-panel{display:block}#app{display:none}</style></noscript>
+  <noscript><style>.page-skeleton{display:none!important}.fallback-panel{display:block}#app{display:none}</style></noscript>
 
   <div id="app" v-cloak>
     <header class="globalnav">
@@ -1061,6 +1202,7 @@
       <section
         v-if="heroItem"
         class="showcase"
+        :class="{ 'is-loading': !heroLoaded }"
         tabindex="0"
         role="button"
         :aria-label="heroItem.name"
@@ -1069,6 +1211,7 @@
       >
         <img
           class="showcase-img"
+          :style="{ opacity: heroLoaded ? 1 : 0, transition: 'opacity 0.4s ease, transform 0.9s cubic-bezier(0.28, 0.11, 0.32, 1)' }"
           :src="heroSrc"
           width="1600"
           height="900"
@@ -1076,6 +1219,7 @@
           loading="eager"
           fetchpriority="high"
           decoding="async"
+          @load="heroLoaded = true"
           @error="onHeroError"
         >
         <div class="showcase-scrim" aria-hidden="true"></div>
@@ -1126,6 +1270,7 @@
           v-for="(item, idx) in gridItems"
           :key="item.id"
           class="tile"
+          :class="{ 'is-loading': !loadedIds[item.id] }"
           tabindex="0"
           role="button"
           :style="viewMode === 'masonry'
