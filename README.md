@@ -1,4 +1,4 @@
-# Gallery
+# 画廊
 
 基于 **Vue 3.5.48（CDN）**、**PhotoSwipe 5.4.4** 与 **WebP 渐进式缩略图** 构建的极简高清壁纸画廊，直接托管于 GitHub Pages 根域名。
 
