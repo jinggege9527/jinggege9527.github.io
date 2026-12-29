@@ -33,13 +33,34 @@
         return themeMode.value === 'light' ? '浅色' : '深色';
       });
       const searchEl = ref(null);
+      const lightboxEl = ref(null);
       const loadedIds = reactive({});
       const activeIndex = ref(-1);
-      const zoomed = ref(false);
+      const scale = ref(1);
+      const tx = ref(0);
+      const ty = ref(0);
+      const rotation = ref(0);
+      const flipX = ref(false);
+      const dragging = ref(false);
+      const playing = ref(false);
+      const isFullscreen = ref(false);
       const origReady = ref(false);
       const toast = ref('');
       let toastTimer = null;
+      let slideTimer = null;
       let origLoader = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragBaseX = 0;
+      let dragBaseY = 0;
+
+      const isTransformed = computed(() =>
+        scale.value !== 1 || tx.value !== 0 || ty.value !== 0 || rotation.value !== 0 || flipX.value
+      );
+
+      const imgTransformStyle = computed(() => ({
+        transform: `translate3d(${tx.value}px, ${ty.value}px, 0) scale(${scale.value}) rotate(${rotation.value}deg) scaleX(${flipX.value ? -1 : 1})`,
+      }));
 
       function readStore(key, fallback) {
         try {
@@ -253,15 +274,107 @@
         img.src = item.src;
       }
 
+      function resetTransform() {
+        scale.value = 1;
+        tx.value = 0;
+        ty.value = 0;
+        rotation.value = 0;
+        flipX.value = false;
+      }
+
+      function zoomBy(delta) {
+        const next = Math.min(5, Math.max(0.5, Number((scale.value + delta).toFixed(2))));
+        scale.value = next;
+        if (next <= 1) {
+          tx.value = 0;
+          ty.value = 0;
+        }
+      }
+
+      function toggleZoom100() {
+        if (scale.value === 1) {
+          scale.value = 2;
+        } else {
+          scale.value = 1;
+          tx.value = 0;
+          ty.value = 0;
+        }
+      }
+
+      function rotate(deg) {
+        rotation.value += deg;
+      }
+
+      function onWheelZoom(e) {
+        const stepSize = e.deltaY < 0 ? 0.2 : -0.2;
+        zoomBy(stepSize);
+      }
+
+      function onPointerDown(e) {
+        if (scale.value <= 1 || e.button !== 0) return;
+        dragging.value = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragBaseX = tx.value;
+        dragBaseY = ty.value;
+        if (e.currentTarget && e.currentTarget.setPointerCapture) {
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!dragging.value) return;
+        tx.value = dragBaseX + (e.clientX - dragStartX);
+        ty.value = dragBaseY + (e.clientY - dragStartY);
+      }
+
+      function onPointerUp() {
+        dragging.value = false;
+      }
+
+      function stopSlideshow() {
+        playing.value = false;
+        if (slideTimer) {
+          clearInterval(slideTimer);
+          slideTimer = null;
+        }
+      }
+
+      function toggleSlideshow() {
+        if (playing.value) {
+          stopSlideshow();
+        } else {
+          playing.value = true;
+          slideTimer = setInterval(() => step(1), 3500);
+        }
+      }
+
+      function toggleFullscreen() {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (lightboxEl.value && lightboxEl.value.requestFullscreen) {
+          lightboxEl.value.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function onFullscreenChange() {
+        isFullscreen.value = Boolean(document.fullscreenElement);
+      }
+
       function openLightbox(idx) {
         activeIndex.value = idx;
-        zoomed.value = false;
+        resetTransform();
+        stopSlideshow();
         document.body.style.overflow = 'hidden';
       }
 
       function closeLightbox() {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
         activeIndex.value = -1;
-        zoomed.value = false;
+        resetTransform();
+        stopSlideshow();
         origReady.value = false;
         document.body.style.overflow = '';
         if (origLoader) {
@@ -274,7 +387,7 @@
         const len = filteredItems.value.length;
         if (!len) return;
         activeIndex.value = (activeIndex.value + delta + len) % len;
-        zoomed.value = false;
+        resetTransform();
       }
 
       watch(activeItem, (item) => {
@@ -303,15 +416,34 @@
           }
           return;
         }
-        if (e.key === 'Escape') closeLightbox();
-        else if (e.key === 'ArrowRight') step(1);
-        else if (e.key === 'ArrowLeft') step(-1);
-        else if (e.key === 'z' || e.key === 'Z') zoomed.value = !zoomed.value;
-        else if (e.key === 'c' || e.key === 'C') copyUrl(activeItem.value);
+        if (e.key === 'Escape') {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          else closeLightbox();
+        } else if (e.key === 'ArrowRight') {
+          step(1);
+        } else if (e.key === 'ArrowLeft') {
+          step(-1);
+        } else if (e.key === '+' || e.key === '=') {
+          zoomBy(0.25);
+        } else if (e.key === '-' || e.key === '_') {
+          zoomBy(-0.25);
+        } else if (e.key === '0') {
+          resetTransform();
+        } else if (e.key === 'r' || e.key === 'R') {
+          rotate(90);
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          toggleSlideshow();
+        } else if (e.key === 'c' || e.key === 'C') {
+          copyUrl(activeItem.value);
+        }
       }
 
       onMounted(() => {
         window.addEventListener('keydown', onKeydown);
+        document.addEventListener('fullscreenchange', onFullscreenChange);
         if (mediaQuery) {
           if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemThemeChange);
           else if (mediaQuery.addListener) mediaQuery.addListener(onSystemThemeChange);
@@ -320,6 +452,8 @@
 
       onUnmounted(() => {
         window.removeEventListener('keydown', onKeydown);
+        document.removeEventListener('fullscreenchange', onFullscreenChange);
+        stopSlideshow();
         if (mediaQuery) {
           if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', onSystemThemeChange);
           else if (mediaQuery.removeListener) mediaQuery.removeListener(onSystemThemeChange);
@@ -340,12 +474,19 @@
         themeLabel,
         themeTooltip,
         searchEl,
+        lightboxEl,
         loadedIds,
         activeIndex,
         activeItem,
         heroItem,
         gridItems,
-        zoomed,
+        scale,
+        flipX,
+        dragging,
+        playing,
+        isFullscreen,
+        isTransformed,
+        imgTransformStyle,
         origReady,
         toast,
         filters,
@@ -363,6 +504,16 @@
         openLightbox,
         closeLightbox,
         step,
+        zoomBy,
+        toggleZoom100,
+        rotate,
+        resetTransform,
+        onWheelZoom,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp,
+        toggleSlideshow,
+        toggleFullscreen,
       };
     },
   }).mount('#app');
