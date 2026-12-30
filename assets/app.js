@@ -466,7 +466,7 @@
 
       let bingCaptionCollapsed = false;
 
-      // 通用 PhotoSwipe 5.4.4 启动器（私人收藏 & 每日必应共享同一套顶级交互）
+      // 通用 PhotoSwipe 5.4.4 启动器（私人收藏 & 每日必应共享同一套顶级交互 + 弱网进度/扫光/重试）
       function launchPhotoSwipe(dataSource, startIdx, opts) {
         const onCopyCur = opts.onCopy;
         const captionHtmlFn = opts.captionHtml;
@@ -475,7 +475,125 @@
 
         ensurePhotoSwipe().then(function (PhotoSwipeCtor) {
           let dlMenuEl = null;
+          let loadPillEl = null;
           let closeMenuDocHandler = null;
+          let showDelayTimer = null;
+
+          // 当前预览会话内的状态缓存（关闭时统一释放 blob URL 和中断进行中的请求）
+          const blobCache = {};
+          const slideState = {}; // idx -> { status: 'idle'|'loading'|'loaded'|'error', loaded, total, pct, isThumbReady }
+          const activeAborts = {}; // idx -> AbortController
+          const thumbPreloaded = {};
+
+          function clearShowTimer() {
+            if (showDelayTimer) {
+              clearTimeout(showDelayTimer);
+              showDelayTimer = null;
+            }
+          }
+
+          function fmtMB(bytes) {
+            return (bytes / 1048576).toFixed(bytes >= 10485760 ? 1 : 1) + ' MB';
+          }
+
+          function isSameOriginUrl(url) {
+            if (!url) return false;
+            try {
+              return new URL(url, location.href).origin === location.origin;
+            } catch (_) {
+              return false;
+            }
+          }
+
+          function checkThumbReady(idx) {
+            const target = dataSource[idx];
+            if (!target) return false;
+            if (target.element && target.element.complete && target.element.naturalWidth > 0) return true;
+            if (target.msrc && thumbPreloaded[target.msrc]) return true;
+            return false;
+          }
+
+          function preloadNeighborThumbs(centerIdx) {
+            const total = dataSource.length;
+            if (total <= 1) return;
+            const offsets = [-2, -1, 1, 2];
+            offsets.forEach((off) => {
+              const i = (centerIdx + off + total) % total;
+              const msrc = dataSource[i] && dataSource[i].msrc;
+              if (!msrc || thumbPreloaded[msrc]) return;
+              const img = new Image();
+              if (isBing) img.referrerPolicy = 'no-referrer';
+              img.onload = function () { thumbPreloaded[msrc] = true; };
+              img.src = msrc;
+            });
+          }
+
+          function renderLoadPill(forceImmediate) {
+            if (!loadPillEl || !pswp) return;
+            const idx = pswp.currIndex;
+            const st = slideState[idx];
+            const itemData = dataSource[idx] && dataSource[idx].itemData;
+
+            if (!st || st.status === 'idle' || st.status === 'loaded') {
+              clearShowTimer();
+              loadPillEl.classList.remove('is-visible', 'is-center', 'is-error');
+              return;
+            }
+
+            if (st.status === 'error') {
+              clearShowTimer();
+              loadPillEl.className = 'pswp__load-pill is-visible is-error' + (isBing ? ' is-bing-offset' : '');
+              loadPillEl.innerHTML =
+                '<span class="pswp__load-row">原图加载失败</span>' +
+                '<button type="button" class="pswp__load-retry">重试</button>';
+              return;
+            }
+
+            // loading 状态
+            const hasThumb = checkThumbReady(idx);
+            const hasPct = typeof st.pct === 'number' && st.pct >= 0;
+            const label = isBing
+              ? (itemData && itemData.uhd ? '正在加载 4K 原图' : '正在加载原图')
+              : '正在加载原图';
+            const pctText = hasPct ? ` ${Math.min(99, Math.round(st.pct))}%` : '…';
+            const subText = (hasPct && st.total > 0)
+              ? `<div class="pswp__load-sub">${fmtMB(st.loaded)} / ${fmtMB(st.total)}</div>`
+              : '';
+            const barHtml = hasPct
+              ? `<div class="pswp__load-bar"><i style="width:${Math.min(99, Math.round(st.pct))}%"></i></div>`
+              : '';
+
+            const ringSvg =
+              '<svg class="pswp__load-ring is-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
+              '<circle cx="12" cy="12" r="9" stroke-opacity="0.22"/>' +
+              '<path d="M21 12a9 9 0 0 0-9-9"/>' +
+              '</svg>';
+
+            loadPillEl.innerHTML =
+              `<div class="pswp__load-row">${ringSvg}<span>${label}${pctText}</span></div>` +
+              subText +
+              barHtml;
+
+            const showNow = () => {
+              if (!loadPillEl || !pswp) return;
+              const curSt = slideState[pswp.currIndex];
+              if (!curSt || curSt.status !== 'loading') return;
+              const cls = ['pswp__load-pill', 'is-visible'];
+              if (!hasThumb) cls.push('is-center');
+              else if (isBing) cls.push('is-bing-offset');
+              loadPillEl.className = cls.join(' ');
+            };
+
+            if (forceImmediate || !hasThumb || hasPct) {
+              clearShowTimer();
+              showNow();
+            } else if (!loadPillEl.classList.contains('is-visible') && !showDelayTimer) {
+              showDelayTimer = setTimeout(() => {
+                showDelayTimer = null;
+                showNow();
+              }, 140);
+            }
+          }
 
           function closeDlMenu() {
             if (dlMenuEl) dlMenuEl.classList.remove('is-open');
@@ -502,7 +620,7 @@
             closeOnVerticalDrag: true,
             returnFocus: true,
             loop: true,
-            paddingFn: () => ({ top: 68, bottom: isBing ? 92 : 72, left: 20, right: 20 }),
+            paddingFn: () => ({ top: 68, bottom: isBing ? 92 : 72, left: 16, right: 16 }),
             secondaryZoomLevel: 1.75,
             maxZoomLevel: 2.5,
             arrowPrevSVG: '<svg aria-hidden="true" class="pswp__icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -518,7 +636,125 @@
             },
           });
 
+          function loadSameOriginWithProgress(content) {
+            const idx = content.index;
+            const src = content.data.src;
+            const expectedSize = (content.data.itemData && content.data.itemData.size) || 0;
+
+            const img = document.createElement('img');
+            img.className = 'pswp__img';
+            img.alt = content.data.alt || '';
+            content.element = img;
+
+            if (blobCache[src]) {
+              slideState[idx] = { status: 'loading', pct: 100, loaded: expectedSize, total: expectedSize };
+              img.onload = function () {
+                slideState[idx] = { status: 'loaded' };
+                content.onLoaded();
+                if (pswp.currIndex === idx) renderLoadPill(false);
+              };
+              img.onerror = function () {
+                slideState[idx] = { status: 'error' };
+                content.onError();
+                if (pswp.currIndex === idx) renderLoadPill(true);
+              };
+              img.src = blobCache[src];
+              return;
+            }
+
+            if (activeAborts[idx]) {
+              try { activeAborts[idx].abort(); } catch (_) {}
+            }
+            const controller = new AbortController();
+            activeAborts[idx] = controller;
+            slideState[idx] = { status: 'loading', pct: 0, loaded: 0, total: expectedSize };
+            if (pswp.currIndex === idx) renderLoadPill(false);
+
+            fetch(src, { signal: controller.signal })
+              .then(function (resp) {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const hdrLen = parseInt(resp.headers.get('Content-Length') || '0', 10);
+                const total = hdrLen > 0 ? hdrLen : expectedSize;
+                if (!resp.body || !resp.body.getReader) {
+                  return resp.blob().then((blob) => ({ blob, total }));
+                }
+                const reader = resp.body.getReader();
+                const chunks = [];
+                let loaded = 0;
+                function pump() {
+                  return reader.read().then(function (res) {
+                    if (res.done) {
+                      return { blob: new Blob(chunks, { type: resp.headers.get('Content-Type') || 'image/jpeg' }), total };
+                    }
+                    chunks.push(res.value);
+                    loaded += res.value.byteLength;
+                    const pct = total > 0 ? (loaded / total) * 100 : null;
+                    slideState[idx] = { status: 'loading', pct, loaded, total };
+                    if (pswp.currIndex === idx) renderLoadPill(true);
+                    return pump();
+                  });
+                }
+                return pump();
+              })
+              .then(function (result) {
+                delete activeAborts[idx];
+                const blobUrl = URL.createObjectURL(result.blob);
+                blobCache[src] = blobUrl;
+                img.onload = function () {
+                  slideState[idx] = { status: 'loaded' };
+                  content.onLoaded();
+                  if (pswp.currIndex === idx) renderLoadPill(false);
+                };
+                img.onerror = function () {
+                  slideState[idx] = { status: 'error' };
+                  content.onError();
+                  if (pswp.currIndex === idx) renderLoadPill(true);
+                };
+                img.src = blobUrl;
+              })
+              .catch(function (err) {
+                delete activeAborts[idx];
+                if (err && err.name === 'AbortError') return;
+                slideState[idx] = { status: 'error' };
+                content.onError();
+                if (pswp.currIndex === idx) renderLoadPill(true);
+              });
+          }
+
+          function retryCurrentSlide() {
+            const slide = pswp.currSlide;
+            if (!slide || !slide.content) return;
+            const idx = slide.index;
+            slideState[idx] = { status: 'loading' };
+            renderLoadPill(true);
+            if (!isBing && isSameOriginUrl(slide.data.src) && window.fetch && window.AbortController) {
+              const img = document.createElement('img');
+              img.className = 'pswp__img';
+              slide.content.element = img;
+              loadSameOriginWithProgress(slide.content);
+            } else {
+              slide.content.load(false, true);
+            }
+          }
+
           pswp.on('uiRegister', function () {
+            pswp.ui.registerElement({
+              name: 'load-pill',
+              order: 10,
+              isButton: false,
+              appendTo: 'root',
+              html: '',
+              onInit: function (el) {
+                loadPillEl = el;
+                el.addEventListener('click', function (ev) {
+                  if (ev.target && ev.target.closest && ev.target.closest('.pswp__load-retry')) {
+                    ev.stopPropagation();
+                    retryCurrentSlide();
+                  }
+                });
+              },
+            });
+
             pswp.ui.registerElement({
               name: 'copy',
               order: 11,
@@ -647,17 +883,71 @@
           });
 
           pswp.on('contentLoad', function (e) {
-            if (e.content && e.content.data && e.content.data.noReferrer && e.content.element) {
-              e.content.element.setAttribute('referrerpolicy', 'no-referrer');
+            const content = e.content;
+            if (!content || !content.data) return;
+
+            if (!isBing && isSameOriginUrl(content.data.src) && window.fetch && window.AbortController && window.Blob) {
+              e.preventDefault();
+              loadSameOriginWithProgress(content);
+              return;
             }
+
+            // 跨域图片（如必应）：原生加载 + 状态追踪
+            slideState[content.index] = { status: 'loading' };
+            if (content.data.noReferrer && content.element) {
+              content.element.setAttribute('referrerpolicy', 'no-referrer');
+            }
+            if (pswp.currIndex === content.index) renderLoadPill(false);
+          });
+
+          pswp.on('loadComplete', function (e) {
+            if (!e.content) return;
+            slideState[e.content.index] = { status: e.isError ? 'error' : 'loaded' };
+            if (pswp.currIndex === e.content.index) renderLoadPill(e.isError);
+          });
+
+          pswp.on('loadError', function (e) {
+            if (!e.content) return;
+            slideState[e.content.index] = { status: 'error' };
+            if (pswp.currIndex === e.content.index) renderLoadPill(true);
+          });
+
+          pswp.on('change', function () {
+            const curIdx = pswp.currIndex;
+            // 取消距离当前较远的未完成流式下载，节省弱网带宽
+            Object.keys(activeAborts).forEach((k) => {
+              const ki = parseInt(k, 10);
+              const diff = Math.abs(ki - curIdx);
+              if (diff > 1 && diff < dataSource.length - 1) {
+                try { activeAborts[k].abort(); } catch (_) {}
+                delete activeAborts[k];
+                if (slideState[ki] && slideState[ki].status === 'loading') {
+                  slideState[ki].status = 'idle';
+                }
+              }
+            });
+            preloadNeighborThumbs(curIdx);
+            const curSlide = pswp.currSlide;
+            if (curSlide && curSlide.content && curSlide.content.isLoaded) {
+              slideState[curIdx] = { status: 'loaded' };
+            }
+            renderLoadPill(false);
           });
 
           pswp.on('destroy', function () {
+            clearShowTimer();
+            Object.keys(activeAborts).forEach((k) => {
+              try { activeAborts[k].abort(); } catch (_) {}
+            });
+            Object.keys(blobCache).forEach((k) => {
+              try { URL.revokeObjectURL(blobCache[k]); } catch (_) {}
+            });
             if (closeMenuDocHandler) {
               document.removeEventListener('click', closeMenuDocHandler);
               closeMenuDocHandler = null;
             }
             dlMenuEl = null;
+            loadPillEl = null;
             activePswp = null;
             activePswpCopy = null;
           });
