@@ -531,6 +531,22 @@
 
           function positionAurora(idx) {
             if (!auroraEl) return;
+            const slide = pswp && pswp.currIndex === idx ? pswp.currSlide : null;
+            const phEl = slide && slide.content && slide.content.placeholder && slide.content.placeholder.element;
+            if (phEl) {
+              const r = phEl.getBoundingClientRect();
+              if (r && r.width > 80 && r.height > 60) {
+                auroraEl.style.left = Math.round(r.left + r.width / 2) + 'px';
+                auroraEl.style.top = Math.round(r.top + r.height / 2) + 'px';
+                auroraEl.style.width = Math.round(r.width) + 'px';
+                auroraEl.style.height = Math.round(r.height) + 'px';
+                if (loadPillEl) {
+                  loadPillEl.style.left = Math.round(r.left + r.width / 2) + 'px';
+                  loadPillEl.style.top = Math.round(r.top + r.height / 2) + 'px';
+                }
+                return;
+              }
+            }
             const target = dataSource[idx];
             const padTop = 68;
             const padBot = isBing ? 92 : 72;
@@ -543,10 +559,12 @@
             const w = Math.min(availW, Math.max(180, Math.round(nw * scale)));
             const h = Math.min(availH, Math.max(120, Math.round(nh * scale)));
             const centerY = padTop + availH / 2;
+            auroraEl.style.left = '50%';
             auroraEl.style.width = w + 'px';
             auroraEl.style.height = h + 'px';
             auroraEl.style.top = centerY + 'px';
             if (loadPillEl) {
+              loadPillEl.style.left = '50%';
               loadPillEl.style.top = centerY + 'px';
             }
           }

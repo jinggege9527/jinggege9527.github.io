@@ -1083,6 +1083,7 @@
       transform: none !important;
     }
     .pswp__icn-shadow { display: none !important; }
+    .pswp__preloader { display: none !important; }
 
     .pswp__button--arrow {
       width: 44px !important;
@@ -1584,8 +1585,10 @@
       animation: pswpPulseGlow 3.2s ease-in-out infinite;
       pointer-events: none;
     }
-    /* 有缩略图底图时，转为轻柔半透明彩色磨砂薄雾（能透出轮廓并随加载丝滑显影） */
+    /* 有缩略图底图时，转为轻柔半透明彩色磨砂薄雾并取消圆角，与直角照片严丝合缝零穿帮 */
     .pswp__aurora.is-translucent {
+      border-radius: 0;
+      box-shadow: none;
       background:
         radial-gradient(68% 72% at 20% 28%, rgba(182, 168, 255, 0.34) 0%, transparent 66%),
         radial-gradient(62% 68% at 82% 22%, rgba(140, 208, 255, 0.32) 0%, transparent 66%),
@@ -2349,7 +2352,7 @@
           doc.className += ' cdn-failed';
           return;
         }
-        loadScript('./assets/app.js?v=5', '', function () {}, function () {
+        loadScript('./assets/app.js?v=6', '', function () {}, function () {
           doc.className += ' cdn-failed';
         });
       }
