@@ -1514,7 +1514,7 @@
       background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
     }
 
-    /* 独立极光雾面显影覆盖层（精准覆盖当前图片矩形，无论是否有 msrc 都清晰惊艳） */
+    /* 独立极光雾面显影覆盖层（统一使用直角，与 PhotoSwipe 大图完全一致零穿帮） */
     .pswp__aurora {
       position: fixed;
       left: 50%;
@@ -1523,7 +1523,7 @@
       height: 360px;
       transform: translate(-50%, -50%) scale(0.99);
       z-index: 99998;
-      border-radius: 14px;
+      border-radius: 0;
       overflow: hidden;
       opacity: 0;
       visibility: hidden;
