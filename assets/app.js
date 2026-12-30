@@ -479,6 +479,8 @@
           let auroraEl = null;
           let closeMenuDocHandler = null;
           let showDelayTimer = null;
+          let isOpened = false;
+          let onResizeHandler = null;
 
           // 当前预览会话内的状态缓存（关闭时统一释放 blob URL 和中断进行中的请求）
           const blobCache = {};
@@ -531,40 +533,28 @@
 
           function positionAurora(idx) {
             if (!auroraEl) return;
-            const slide = pswp && pswp.currIndex === idx ? pswp.currSlide : null;
-            const phEl = slide && slide.content && slide.content.placeholder && slide.content.placeholder.element;
-            if (phEl) {
-              const r = phEl.getBoundingClientRect();
-              if (r && r.width > 80 && r.height > 60) {
-                auroraEl.style.left = Math.round(r.left + r.width / 2) + 'px';
-                auroraEl.style.top = Math.round(r.top + r.height / 2) + 'px';
-                auroraEl.style.width = Math.round(r.width) + 'px';
-                auroraEl.style.height = Math.round(r.height) + 'px';
-                if (loadPillEl) {
-                  loadPillEl.style.left = Math.round(r.left + r.width / 2) + 'px';
-                  loadPillEl.style.top = Math.round(r.top + r.height / 2) + 'px';
-                }
-                return;
-              }
-            }
             const target = dataSource[idx];
+            const vpW = (pswp && pswp.viewportSize && pswp.viewportSize.x) || window.innerWidth;
+            const vpH = (pswp && pswp.viewportSize && pswp.viewportSize.y) || window.innerHeight;
             const padTop = 68;
             const padBot = isBing ? 92 : 72;
             const padX = 16;
-            const availW = Math.max(160, window.innerWidth - padX * 2);
-            const availH = Math.max(160, window.innerHeight - padTop - padBot);
+            const availW = Math.max(160, vpW - padX * 2);
+            const availH = Math.max(160, vpH - padTop - padBot);
             const nw = (target && target.width) || 16;
             const nh = (target && target.height) || 9;
-            const scale = Math.min(availW / nw, availH / nh, 1.5);
-            const w = Math.min(availW, Math.max(180, Math.round(nw * scale)));
-            const h = Math.min(availH, Math.max(120, Math.round(nh * scale)));
-            const centerY = padTop + availH / 2;
-            auroraEl.style.left = '50%';
+            // 与 PhotoSwipe fit 计算保持一致，不使用飞入动画途中的 getBoundingClientRect()
+            const scale = Math.min(availW / nw, availH / nh, 1);
+            const w = Math.max(120, Math.round(nw * scale));
+            const h = Math.max(90, Math.round(nh * scale));
+            const centerX = Math.round(vpW / 2);
+            const centerY = Math.round(padTop + availH / 2);
+            auroraEl.style.left = centerX + 'px';
+            auroraEl.style.top = centerY + 'px';
             auroraEl.style.width = w + 'px';
             auroraEl.style.height = h + 'px';
-            auroraEl.style.top = centerY + 'px';
             if (loadPillEl) {
-              loadPillEl.style.left = '50%';
+              loadPillEl.style.left = centerX + 'px';
               loadPillEl.style.top = centerY + 'px';
             }
           }
@@ -579,6 +569,11 @@
               clearShowTimer();
               loadPillEl.classList.remove('is-visible', 'is-error');
               if (auroraEl) auroraEl.classList.remove('is-visible', 'is-translucent', 'is-error');
+              return;
+            }
+
+            // 飞入动画完成前不提前显示遮罩，彻底消除首次打开半空错位
+            if (!isOpened) {
               return;
             }
 
@@ -991,8 +986,29 @@
             renderLoadPill(false);
           });
 
+          pswp.on('openingAnimationEnd', function () {
+            isOpened = true;
+            renderLoadPill(true);
+          });
+
+          pswp.on('close', function () {
+            isOpened = false;
+            clearShowTimer();
+            if (loadPillEl) loadPillEl.classList.remove('is-visible', 'is-error');
+            if (auroraEl) auroraEl.classList.remove('is-visible', 'is-translucent', 'is-error');
+          });
+
+          onResizeHandler = function () {
+            if (isOpened && pswp) positionAurora(pswp.currIndex);
+          };
+          window.addEventListener('resize', onResizeHandler);
+
           pswp.on('destroy', function () {
             clearShowTimer();
+            if (onResizeHandler) {
+              window.removeEventListener('resize', onResizeHandler);
+              onResizeHandler = null;
+            }
             Object.keys(activeAborts).forEach((k) => {
               try { activeAborts[k].abort(); } catch (_) {}
             });
