@@ -51,6 +51,36 @@
     return item.u || item.s || '';
   }
 
+  function parseBingMeta(item) {
+    const raw = (item && item.c ? String(item.c) : '').trim();
+    if (!raw) return { loc: '', credit: '' };
+    const m = raw.match(/^(.+?)\s*[\(（]\s*([^\)）]+?)\s*[\)）]\s*$/);
+    if (m) {
+      return { loc: m[1].trim(), credit: m[2].trim() };
+    }
+    return { loc: raw, credit: '' };
+  }
+
+  function buildBingDownloadOptions(item) {
+    const src = (item && (item.u || item.s)) || '';
+    const date = (item && item.d) || 'wallpaper';
+    if (src.indexOf('bing.com/th?id=') !== -1) {
+      const base = src.split('&')[0];
+      const opts = [];
+      if (item.uhd) {
+        opts.push({ label: '4K UHD', tag: '原图', url: base, name: `bing-${date}-4k.jpg` });
+      }
+      opts.push(
+        { label: '1920 × 1200', tag: '16:10', url: `${base}&pid=hp&w=1920&h=1200&rs=1&c=4`, name: `bing-${date}-1920x1200.jpg` },
+        { label: '1920 × 1080', tag: '16:9', url: `${base}&pid=hp&w=1920&h=1080&rs=1&c=4`, name: `bing-${date}-1920x1080.jpg` },
+        { label: '1366 × 768', tag: '笔记本', url: `${base}&pid=hp&w=1366&h=768&rs=1&c=4`, name: `bing-${date}-1366x768.jpg` },
+        { label: '1080 × 1920', tag: '手机竖屏', url: `${base}&pid=hp&w=1080&h=1920&rs=1&c=4`, name: `bing-${date}-1080x1920.jpg` }
+      );
+      return opts;
+    }
+    return [{ label: '下载原图', tag: '1080p', url: src, name: `bing-${date}.jpg` }];
+  }
+
   const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
 
   createApp({
@@ -432,10 +462,33 @@
 
       function copyUrl(item) { copyText(absoluteUrl(item)); }
       function copyBingUrl(item) { copyText(item.u || item.s); }
+      function bingMeta(item) { return parseBingMeta(item); }
+
+      let bingCaptionCollapsed = false;
 
       // 通用 PhotoSwipe 5.4.4 启动器（私人收藏 & 每日必应共享同一套顶级交互）
-      function launchPhotoSwipe(dataSource, startIdx, onCopyCur, captionHtmlFn, fallbackOpenUrl) {
+      function launchPhotoSwipe(dataSource, startIdx, opts) {
+        const onCopyCur = opts.onCopy;
+        const captionHtmlFn = opts.captionHtml;
+        const fallbackOpenUrl = opts.fallbackUrl;
+        const isBing = !!opts.isBing;
+
         ensurePhotoSwipe().then(function (PhotoSwipeCtor) {
+          let dlMenuEl = null;
+          let closeMenuDocHandler = null;
+
+          function closeDlMenu() {
+            if (dlMenuEl) dlMenuEl.classList.remove('is-open');
+          }
+
+          function renderDlMenu(cur) {
+            if (!dlMenuEl || !cur) return;
+            const list = buildBingDownloadOptions(cur);
+            dlMenuEl.innerHTML = list.map((o) =>
+              `<a class="pswp__dl-item" href="${escapeHtml(o.url)}" download="${escapeHtml(o.name)}" target="_blank" rel="noopener" referrerpolicy="no-referrer">${escapeHtml(o.label)}<span>${escapeHtml(o.tag)}</span></a>`
+            ).join('');
+          }
+
           const pswp = new PhotoSwipeCtor({
             dataSource: dataSource,
             index: startIdx,
@@ -449,7 +502,7 @@
             closeOnVerticalDrag: true,
             returnFocus: true,
             loop: true,
-            paddingFn: () => ({ top: 68, bottom: 72, left: 20, right: 20 }),
+            paddingFn: () => ({ top: 68, bottom: isBing ? 92 : 72, left: 20, right: 20 }),
             secondaryZoomLevel: 1.75,
             maxZoomLevel: 2.5,
             arrowPrevSVG: '<svg aria-hidden="true" class="pswp__icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -497,27 +550,71 @@
               },
             });
 
-            pswp.ui.registerElement({
-              name: 'download',
-              order: 13,
-              isButton: true,
-              tagName: 'a',
-              html: '下载',
-              title: '下载原图',
-              onInit: function (el) {
-                el.setAttribute('target', '_blank');
-                el.setAttribute('rel', 'noopener');
-                el.setAttribute('referrerpolicy', 'no-referrer');
-                pswp.on('change', function () {
-                  const slideData = pswp.currSlide && pswp.currSlide.data;
-                  if (slideData && slideData.src) {
-                    el.href = slideData.src;
-                    if (slideData.dlName) el.setAttribute('download', slideData.dlName);
-                    else el.removeAttribute('download');
+            if (isBing) {
+              pswp.ui.registerElement({
+                name: 'download',
+                order: 13,
+                isButton: true,
+                tagName: 'button',
+                html: '下载 ▾',
+                title: '选择尺寸下载',
+                onClick: function (e) {
+                  e.stopPropagation();
+                  if (!dlMenuEl) return;
+                  const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
+                  if (dlMenuEl.classList.contains('is-open')) {
+                    closeDlMenu();
+                  } else {
+                    renderDlMenu(cur);
+                    dlMenuEl.classList.add('is-open');
                   }
-                });
-              },
-            });
+                },
+              });
+
+              pswp.ui.registerElement({
+                name: 'dl-menu',
+                order: 14,
+                isButton: false,
+                appendTo: 'root',
+                html: '',
+                onInit: function (el) {
+                  dlMenuEl = el;
+                  el.addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    if (ev.target && ev.target.closest && ev.target.closest('a')) {
+                      setTimeout(closeDlMenu, 60);
+                    }
+                  });
+                  pswp.on('change', function () {
+                    closeDlMenu();
+                  });
+                  closeMenuDocHandler = function () { closeDlMenu(); };
+                  document.addEventListener('click', closeMenuDocHandler);
+                },
+              });
+            } else {
+              pswp.ui.registerElement({
+                name: 'download',
+                order: 13,
+                isButton: true,
+                tagName: 'a',
+                html: '下载',
+                title: '下载原图',
+                onInit: function (el) {
+                  el.setAttribute('target', '_blank');
+                  el.setAttribute('rel', 'noopener');
+                  el.setAttribute('referrerpolicy', 'no-referrer');
+                  pswp.on('change', function () {
+                    const slideData = pswp.currSlide && pswp.currSlide.data;
+                    if (slideData && slideData.src) {
+                      el.href = slideData.src;
+                      if (slideData.dlName) el.setAttribute('download', slideData.dlName);
+                      else el.removeAttribute('download');
+                    }
+                  });
+                },
+              });
+            }
 
             pswp.ui.registerElement({
               name: 'apple-caption',
@@ -526,16 +623,29 @@
               appendTo: 'root',
               html: '',
               onInit: function (el) {
+                if (isBing) {
+                  el.classList.add('is-bing');
+                  if (bingCaptionCollapsed) el.classList.add('is-collapsed');
+                  el.addEventListener('click', function (ev) {
+                    if (ev.target && ev.target.closest && ev.target.closest('.pswp-cap-more')) return;
+                    if (ev.target && ev.target.closest && ev.target.closest('.pswp-cap-toggle')) {
+                      ev.stopPropagation();
+                      bingCaptionCollapsed = !bingCaptionCollapsed;
+                      el.classList.toggle('is-collapsed', bingCaptionCollapsed);
+                      const btn = el.querySelector('.pswp-cap-toggle');
+                      if (btn) btn.textContent = bingCaptionCollapsed ? '展开' : '收起';
+                    }
+                  });
+                }
                 pswp.on('change', function () {
                   const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
                   if (!cur) return;
-                  el.innerHTML = captionHtmlFn(cur);
+                  el.innerHTML = captionHtmlFn(cur, bingCaptionCollapsed);
                 });
               },
             });
           });
 
-          // 确保外链图片带上 referrerpolicy，避免防盗链导致 403
           pswp.on('contentLoad', function (e) {
             if (e.content && e.content.data && e.content.data.noReferrer && e.content.element) {
               e.content.element.setAttribute('referrerpolicy', 'no-referrer');
@@ -543,6 +653,11 @@
           });
 
           pswp.on('destroy', function () {
+            if (closeMenuDocHandler) {
+              document.removeEventListener('click', closeMenuDocHandler);
+              closeMenuDocHandler = null;
+            }
+            dlMenuEl = null;
             activePswp = null;
             activePswpCopy = null;
           });
@@ -575,13 +690,12 @@
           };
         });
 
-        launchPhotoSwipe(
-          dataSource,
-          startIdx,
-          copyUrl,
-          (cur) => `<strong>${escapeHtml(cur.name)}</strong>${cur.w} × ${cur.h} · ${formatSize(cur.size)}`,
-          item.src
-        );
+        launchPhotoSwipe(dataSource, startIdx, {
+          onCopy: copyUrl,
+          captionHtml: (cur) => `<strong>${escapeHtml(cur.name)}</strong>${cur.w} × ${cur.h} · ${formatSize(cur.size)}`,
+          fallbackUrl: item.src,
+          isBing: false,
+        });
       }
 
       function openBingItem(item) {
@@ -605,17 +719,31 @@
           };
         });
 
-        launchPhotoSwipe(
-          dataSource,
-          startIdx,
-          copyBingUrl,
-          (cur) => {
+        launchPhotoSwipe(dataSource, startIdx, {
+          onCopy: copyBingUrl,
+          captionHtml: (cur, collapsed) => {
+            const meta = parseBingMeta(cur);
             const q = cur.uhd ? '4K' : '1080p';
-            const copyTxt = cur.c ? ` · ${escapeHtml(cur.c)}` : '';
-            return `<strong>${escapeHtml(cur.t)}</strong>${escapeHtml(cur.d)} · ${q}${copyTxt}`;
+            const locHtml = meta.loc && meta.loc !== cur.t ? `<span class="pswp-cap-loc">| ${escapeHtml(meta.loc)}</span>` : '';
+            const creditHtml = meta.credit ? ` · ${escapeHtml(meta.credit)}` : '';
+            const moreHtml = cur.l && /^https?:\/\//.test(cur.l)
+              ? `<a class="pswp-cap-more" href="${escapeHtml(cur.l)}" target="_blank" rel="noopener">了解更多 ↗</a>`
+              : '';
+            const toggleTxt = collapsed ? '展开' : '收起';
+            return (
+              `<div class="pswp-cap-row1">` +
+                `<div class="pswp-cap-head"><strong>${escapeHtml(cur.t)}</strong>${locHtml}</div>` +
+                `<button type="button" class="pswp-cap-toggle">${toggleTxt}</button>` +
+              `</div>` +
+              `<div class="pswp-cap-row2">` +
+                `<div class="pswp-cap-sub">${escapeHtml(cur.d)} · ${q}${creditHtml}</div>` +
+                moreHtml +
+              `</div>`
+            );
           },
-          item.u || item.s
-        );
+          fallbackUrl: item.u || item.s,
+          isBing: true,
+        });
       }
 
       function onKeydown(e) {
@@ -683,7 +811,7 @@
         bingHeroLoaded, bingHeroItem, bingHeroSrc,
         filteredBingItems, filteredBingGrid, visibleBingGrid, hasMoreBing,
         bingSentinel, markBingLoaded, onBingHeroError, onBingThumbError,
-        loadBingYear, loadMoreBing, reshuffleBing, copyBingUrl, openBingItem,
+        loadBingYear, loadMoreBing, reshuffleBing, copyBingUrl, openBingItem, bingMeta,
       };
     },
   }).mount('#app');

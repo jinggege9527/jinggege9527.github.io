@@ -1161,8 +1161,144 @@
       pointer-events: none;
     }
 
-    /* 必应频道 16:9 网格、加载更多与底部版权提示 */
-    .bing-grid .tile { aspect-ratio: 16 / 9; }
+    /* 必应频道：图在上、文在下卡片（图片纯净无遮挡）+ 可折叠详情卡 + 多尺寸下载菜单 */
+    .bing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .bing-card {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--divider);
+      cursor: pointer;
+      outline: none;
+      content-visibility: auto;
+      contain-intrinsic-size: 420px 320px;
+      transition: transform 0.34s cubic-bezier(0.28, 0.11, 0.32, 1), box-shadow 0.34s cubic-bezier(0.28, 0.11, 0.32, 1);
+    }
+    .bing-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .bing-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .bing-card-media.is-loading::before {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.52) 50%, transparent 75%);
+      background-size: 240% 100%;
+      animation: appleShimmer 1.85s ease-in-out infinite;
+    }
+    html[data-theme="dark"] .bing-card-media.is-loading::before {
+      background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.13) 50%, transparent 75%);
+      background-size: 240% 100%;
+    }
+    .bing-card-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.38s ease, transform 0.6s cubic-bezier(0.28, 0.11, 0.32, 1);
+    }
+    .bing-card-img.loaded { opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .bing-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--card-shadow-hover);
+      }
+      .bing-card:hover .bing-card-img.loaded { transform: scale(1.03); }
+      .bing-card:hover .bing-card-copy { opacity: 1; }
+    }
+    .bing-card.is-broken { cursor: default; }
+    .bing-card-body {
+      padding: 12px 14px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .bing-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bing-card-loc {
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bing-card-meta {
+      margin-top: auto;
+      padding-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .bing-card-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bing-q-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .bing-q-pill.is-4k {
+      background: rgba(0, 113, 227, 0.1);
+      color: var(--blue);
+    }
+    html[data-theme="dark"] .bing-q-pill.is-4k {
+      background: rgba(41, 151, 255, 0.18);
+    }
+    .bing-card-copy {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      color: var(--text-2);
+      opacity: 0;
+      transition: opacity 0.18s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+    .bing-card-copy:hover { background: var(--surface-2); color: var(--text); }
+    @media (hover: none) {
+      .bing-card-copy { opacity: 0.72; }
+    }
+
     .bing-load-more {
       margin: 28px auto 0;
       text-align: center;
@@ -1184,7 +1320,7 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
-    .bing-skeleton-card { aspect-ratio: 16 / 9; border-radius: var(--radius); }
+    .bing-skeleton-card { aspect-ratio: 16 / 11; border-radius: var(--radius); }
     .bing-skeleton-card:nth-child(2) { animation-delay: 0.12s; }
     .bing-skeleton-card:nth-child(3) { animation-delay: 0.24s; }
     .bing-skeleton-card:nth-child(4) { animation-delay: 0.18s; }
@@ -1200,11 +1336,6 @@
       background: var(--surface-2);
       color: var(--text);
     }
-    .tile.is-broken {
-      background: var(--surface-2);
-      cursor: default;
-    }
-    .tile.is-broken::before { display: none !important; }
     .tile-broken-msg {
       position: absolute;
       top: 50%; left: 50%;
@@ -1214,28 +1345,175 @@
       white-space: nowrap;
       pointer-events: none;
     }
-    .showcase-meta-bing { max-width: 72%; }
+
+    /* 必应 Hero 三层排版（标题 + 地点 + 日期/规格/版权） */
+    .showcase-scrim-bing {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.26) 44%, transparent 72%);
+    }
+    .showcase-meta-bing { max-width: 72%; gap: 3px; }
     .showcase-title-bing {
-      font-size: clamp(20px, 2.4vw, 30px);
+      font-size: clamp(22px, 2.7vw, 34px);
       font-weight: 600;
       letter-spacing: -0.025em;
-      line-height: 1.2;
+      line-height: 1.18;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .pswp__apple-caption-bing {
-      max-width: calc(100vw - 28px);
-      text-align: center;
+    .showcase-loc-bing {
+      font-size: clamp(13px, 1.35vw, 15px);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .pswp__apple-caption-bing .cap-sep { margin: 0 7px; opacity: 0.55; }
+    .showcase-credit-bing {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.76);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* PhotoSwipe 必应可折叠详情卡 */
+    .pswp__apple-caption.is-bing {
+      width: min(760px, calc(100vw - 28px));
+      padding: 12px 16px;
+      border-radius: 18px;
+      white-space: normal;
+      pointer-events: auto;
+      text-align: left;
+      transition: width 0.22s ease, padding 0.22s ease, border-radius 0.22s ease;
+    }
+    .pswp__apple-caption.is-bing.is-collapsed {
+      width: auto;
+      max-width: calc(100vw - 28px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pswp-cap-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pswp-cap-head {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .pswp-cap-head strong { font-weight: 600; margin-right: 0; }
+    .pswp-cap-loc {
+      color: var(--text-2);
+      font-weight: 400;
+      margin-left: 6px;
+    }
+    .pswp-cap-toggle {
+      flex-shrink: 0;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pswp-cap-toggle:hover { color: var(--text); }
+    .pswp-cap-row2 {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+    .pswp-cap-sub {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pswp-cap-more {
+      flex-shrink: 0;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .pswp-cap-more:hover { text-decoration: underline; }
+    .pswp__apple-caption.is-bing.is-collapsed .pswp-cap-row2,
+    .pswp__apple-caption.is-bing.is-collapsed .pswp-cap-loc { display: none; }
+
+    /* PhotoSwipe 多尺寸下载下拉菜单 */
+    .pswp__button--dl-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .pswp__dl-menu {
+      position: fixed;
+      top: calc(58px + env(safe-area-inset-top));
+      right: 58px;
+      z-index: 100001;
+      min-width: 176px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--glass-bg-solid);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: none;
+    }
+    .pswp__dl-menu.is-open { display: block; }
+    .pswp__dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.14s ease;
+    }
+    .pswp__dl-item:hover { background: var(--surface-2); }
+    .pswp__dl-item span { font-size: 11px; font-weight: 400; color: var(--text-3); }
+
     @media (max-width: 1120px) {
+      .bing-grid,
       .bing-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     }
     @media (max-width: 560px) {
+      .bing-grid,
       .bing-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .bing-card,
       .bing-skeleton-card { border-radius: 12px; }
+      .bing-card-body { padding: 9px 10px 10px; gap: 2px; }
+      .bing-card-title { font-size: 12.5px; }
+      .bing-card-loc { display: none; }
+      .bing-card-meta { padding-top: 5px; font-size: 10.5px; }
+      .bing-card-copy { display: none; }
+      .bing-q-pill { height: 17px; padding: 0 5px; font-size: 10px; }
       .showcase-meta-bing { max-width: 100%; }
+      .showcase-loc-bing { font-size: 12.5px; }
+      .showcase-credit-bing .credit-copy { display: none; }
+      .pswp__apple-caption.is-bing { padding: 10px 13px; border-radius: 15px; }
+      .pswp-cap-head { font-size: 12.5px; }
+      .pswp-cap-loc { display: none; }
+      .pswp-cap-row2 { font-size: 11px; }
     }
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1686,11 +1964,14 @@
               @load="bingHeroLoaded = true"
               @error="onBingHeroError"
             >
-            <div class="showcase-scrim" aria-hidden="true"></div>
+            <div class="showcase-scrim showcase-scrim-bing" aria-hidden="true"></div>
             <div class="showcase-bar">
               <div class="showcase-meta showcase-meta-bing">
                 <div class="showcase-title-bing">{{ bingHeroItem.t }}</div>
-                <div class="showcase-sub">{{ bingHeroItem.d }} · {{ bingHeroItem.uhd ? '4K' : '1080p' }}</div>
+                <div v-if="bingMeta(bingHeroItem).loc" class="showcase-loc-bing">{{ bingMeta(bingHeroItem).loc }}</div>
+                <div class="showcase-credit-bing">
+                  {{ bingHeroItem.d }} · {{ bingHeroItem.uhd ? '4K' : '1080p' }}<span v-if="bingMeta(bingHeroItem).credit" class="credit-copy"> · {{ bingMeta(bingHeroItem).credit }}</span>
+                </div>
               </div>
               <div class="showcase-actions" @click.stop>
                 <button type="button" class="apple-btn apple-btn-glass" @click="copyBingUrl(bingHeroItem)">复制</button>
@@ -1726,12 +2007,12 @@
             </div>
           </div>
 
-          <section v-if="visibleBingGrid.length" class="apple-grid bing-grid" aria-live="polite">
-            <figure
+          <section v-if="visibleBingGrid.length" class="bing-grid" aria-live="polite">
+            <article
               v-for="(item, idx) in visibleBingGrid"
               :key="item.d"
-              class="tile"
-              :class="{ 'is-loading': !bingLoaded[item.d] && !bingBroken[item.d], 'is-broken': bingBroken[item.d] }"
+              class="bing-card"
+              :class="{ 'is-broken': bingBroken[item.d] }"
               tabindex="0"
               role="button"
               :aria-label="item.t"
@@ -1739,33 +2020,48 @@
               @keydown.enter.prevent="!bingBroken[item.d] && openBingItem(item)"
               @keydown.space.prevent="!bingBroken[item.d] && openBingItem(item)"
             >
-              <img
-                v-if="!bingBroken[item.d]"
-                :data-pswp-bing="item.d"
-                class="tile-img"
-                :class="{ loaded: bingLoaded[item.d] }"
-                :src="bingThumbFallback[item.d] || item.s"
-                width="640"
-                height="360"
-                :alt="item.t"
-                referrerpolicy="no-referrer"
-                :loading="idx < 6 ? 'eager' : 'lazy'"
-                decoding="async"
-                @load="markBingLoaded(item.d)"
-                @error="onBingThumbError(item)"
-              >
-              <span v-else class="tile-broken-msg">{{ item.d }}</span>
+              <div class="bing-card-media" :class="{ 'is-loading': !bingLoaded[item.d] && !bingBroken[item.d] }">
+                <img
+                  v-if="!bingBroken[item.d]"
+                  :data-pswp-bing="item.d"
+                  class="bing-card-img"
+                  :class="{ loaded: bingLoaded[item.d] }"
+                  :src="bingThumbFallback[item.d] || item.s"
+                  width="640"
+                  height="360"
+                  :alt="item.t"
+                  referrerpolicy="no-referrer"
+                  :loading="idx < 6 ? 'eager' : 'lazy'"
+                  decoding="async"
+                  @load="markBingLoaded(item.d)"
+                  @error="onBingThumbError(item)"
+                >
+                <span v-else class="tile-broken-msg">{{ item.d }}</span>
+              </div>
 
-              <span v-if="!bingBroken[item.d]" class="tile-badge-touch">{{ item.uhd ? '4K' : item.d.slice(5) }}</span>
-
-              <figcaption v-if="!bingBroken[item.d]" class="tile-hud">
-                <span class="tile-hud-text">
-                  <span class="tile-hud-no">{{ item.d.slice(5) }}</span>
-                  <span class="tile-hud-spec">{{ item.t }}</span>
-                </span>
-                <button type="button" class="tile-hud-btn" @click.stop="copyBingUrl(item)">复制</button>
-              </figcaption>
-            </figure>
+              <div class="bing-card-body">
+                <div class="bing-card-title">{{ item.t }}</div>
+                <div v-if="bingMeta(item).loc && bingMeta(item).loc !== item.t" class="bing-card-loc">{{ bingMeta(item).loc }}</div>
+                <div class="bing-card-meta">
+                  <span>{{ item.d }}</span>
+                  <span class="bing-card-meta-right">
+                    <button
+                      v-if="!bingBroken[item.d]"
+                      type="button"
+                      class="bing-card-copy"
+                      aria-label="复制直链"
+                      title="复制直链"
+                      @click.stop="copyBingUrl(item)"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                    </button>
+                    <span class="bing-q-pill" :class="{ 'is-4k': item.uhd }">{{ item.uhd ? '4K' : '1080p' }}</span>
+                  </span>
+                </div>
+              </div>
+            </article>
           </section>
 
           <section v-else class="empty">
@@ -1816,7 +2112,7 @@
           doc.className += ' cdn-failed';
           return;
         }
-        loadScript('./assets/app.js?v=2', '', function () {}, function () {
+        loadScript('./assets/app.js?v=3', '', function () {}, function () {
           doc.className += ' cdn-failed';
         });
       }

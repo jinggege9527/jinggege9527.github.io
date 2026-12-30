@@ -43,6 +43,7 @@ def normalize(raw):
     url = (raw.get("url") or "").strip()
     title = re.sub(r"\s+", " ", (raw.get("title") or "").strip())
     copyright_text = re.sub(r"\s+", " ", (raw.get("copyright") or "").strip())
+    link = (raw.get("copyrightlink") or "").strip()
 
     if urlbase.startswith("/"):
         urlbase_full = "https://cn.bing.com" + urlbase
@@ -80,6 +81,8 @@ def normalize(raw):
         item["f"] = fallback_url
     if has_uhd:
         item["uhd"] = 1
+    if link.startswith("https://") or link.startswith("http://"):
+        item["l"] = link
     return year, item
 
 
