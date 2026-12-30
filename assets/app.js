@@ -476,6 +476,8 @@
         ensurePhotoSwipe().then(function (PhotoSwipeCtor) {
           let dlMenuEl = null;
           let loadPillEl = null;
+          let loadPillMode = ''; // '' | 'loading' | 'error'
+          let loadPillRefs = null;
           let auroraEl = null;
           let closeMenuDocHandler = null;
           let showDelayTimer = null;
@@ -583,36 +585,57 @@
               clearShowTimer();
               if (auroraEl) auroraEl.className = 'pswp__aurora is-error';
               loadPillEl.className = 'pswp__load-pill is-visible is-error';
-              loadPillEl.innerHTML =
-                '<span class="pswp__load-row">原图加载失败</span>' +
-                '<button type="button" class="pswp__load-retry">重试</button>';
+              if (loadPillMode !== 'error') {
+                loadPillMode = 'error';
+                loadPillRefs = null;
+                loadPillEl.innerHTML =
+                  '<span class="pswp__load-row">原图加载失败</span>' +
+                  '<button type="button" class="pswp__load-retry">重试</button>';
+              }
               return;
             }
 
-            // loading 状态
+            // loading 状态：仅首次构建 DOM，后续只更新文字与进度条宽度，绝不重建旋转 SVG
+            if (loadPillMode !== 'loading' || !loadPillRefs) {
+              loadPillMode = 'loading';
+              const ringSvg =
+                '<svg class="pswp__load-ring is-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
+                '<circle cx="12" cy="12" r="9" stroke-opacity="0.22"/>' +
+                '<path d="M21 12a9 9 0 0 0-9-9"/>' +
+                '</svg>';
+              loadPillEl.innerHTML =
+                `<div class="pswp__load-row">${ringSvg}<span class="js-lp-label"></span></div>` +
+                '<div class="pswp__load-sub js-lp-sub" style="display:none"></div>' +
+                '<div class="pswp__load-bar js-lp-bar" style="display:none"><i class="js-lp-fill"></i></div>';
+              loadPillRefs = {
+                label: loadPillEl.querySelector('.js-lp-label'),
+                sub: loadPillEl.querySelector('.js-lp-sub'),
+                bar: loadPillEl.querySelector('.js-lp-bar'),
+                fill: loadPillEl.querySelector('.js-lp-fill'),
+              };
+            }
+
             const hasThumb = checkThumbReady(idx);
             const hasPct = typeof st.pct === 'number' && st.pct >= 0;
+            const pctInt = hasPct ? Math.min(99, Math.round(st.pct)) : 0;
             const label = isBing
               ? (itemData && itemData.uhd ? '正在加载 4K 原图' : '正在加载原图')
               : '正在加载原图';
-            const pctText = hasPct ? ` ${Math.min(99, Math.round(st.pct))}%` : '…';
-            const subText = (hasPct && st.total > 0)
-              ? `<div class="pswp__load-sub">${fmtMB(st.loaded)} / ${fmtMB(st.total)}</div>`
-              : '';
-            const barHtml = hasPct
-              ? `<div class="pswp__load-bar"><i style="width:${Math.min(99, Math.round(st.pct))}%"></i></div>`
-              : '';
+            loadPillRefs.label.textContent = label + (hasPct ? ` ${pctInt}%` : '…');
 
-            const ringSvg =
-              '<svg class="pswp__load-ring is-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
-              '<circle cx="12" cy="12" r="9" stroke-opacity="0.22"/>' +
-              '<path d="M21 12a9 9 0 0 0-9-9"/>' +
-              '</svg>';
+            if (hasPct && st.total > 0) {
+              loadPillRefs.sub.style.display = '';
+              loadPillRefs.sub.textContent = `${fmtMB(st.loaded)} / ${fmtMB(st.total)}`;
+            } else {
+              loadPillRefs.sub.style.display = 'none';
+            }
 
-            loadPillEl.innerHTML =
-              `<div class="pswp__load-row">${ringSvg}<span>${label}${pctText}</span></div>` +
-              subText +
-              barHtml;
+            if (hasPct) {
+              loadPillRefs.bar.style.display = '';
+              loadPillRefs.fill.style.width = `${pctInt}%`;
+            } else {
+              loadPillRefs.bar.style.display = 'none';
+            }
 
             const showNow = () => {
               if (!loadPillEl || !pswp) return;
@@ -1021,6 +1044,8 @@
             }
             dlMenuEl = null;
             loadPillEl = null;
+            loadPillMode = '';
+            loadPillRefs = null;
             auroraEl = null;
             activePswp = null;
             activePswpCopy = null;
