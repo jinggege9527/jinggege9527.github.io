@@ -1475,79 +1475,190 @@
       display: none;
     }
 
-    /* PhotoSwipe 弱网占位扫光 + Apple 磨砂进度胶囊（支持真实字节百分比与重试） */
+    /* PhotoSwipe ChatGPT 同款极光雾面显影占位层（流动多色弥散 + 珍珠扫光 + 丝滑进度） */
     @keyframes pswpSpin {
       to { transform: rotate(360deg); }
     }
+    @keyframes pswpAuroraDrift {
+      0%   { background-position: 0% 50%, 100% 20%, 20% 100%, 80% 80%; }
+      50%  { background-position: 100% 35%, 10% 80%, 85% 15%, 25% 25%; }
+      100% { background-position: 0% 50%, 100% 20%, 20% 100%, 80% 80%; }
+    }
+    @keyframes pswpAuroraSheen {
+      0%   { transform: translateX(-115%) skewX(-14deg); }
+      100% { transform: translateX(135%) skewX(-14deg); }
+    }
+    @keyframes pswpPulseGlow {
+      0%, 100% { opacity: 0.72; }
+      50%      { opacity: 1; }
+    }
+
     .pswp__img--placeholder {
-      background-color: var(--surface) !important;
-      background-image: linear-gradient(
-        105deg,
-        var(--surface) 24%,
-        var(--skel-shine) 50%,
-        var(--surface) 76%
-      ) !important;
-      background-size: 240% 100% !important;
-      animation: appleShimmer 1.75s ease-in-out infinite;
+      background:
+        radial-gradient(65% 65% at 22% 28%, #d7d2ff 0%, transparent 72%),
+        radial-gradient(60% 60% at 78% 24%, #bde4ff 0%, transparent 72%),
+        radial-gradient(65% 65% at 72% 82%, #ffd8cc 0%, transparent 72%),
+        radial-gradient(60% 60% at 24% 78%, #c7f0ea 0%, transparent 72%),
+        #eef0f8 !important;
+      background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
+      animation: pswpAuroraDrift 8s ease-in-out infinite;
     }
     html[data-theme="dark"] .pswp__img--placeholder {
-      background-color: #1a1a1d !important;
-      background-image: linear-gradient(
-        105deg,
-        #1a1a1d 24%,
-        #303036 50%,
-        #1a1a1d 76%
-      ) !important;
+      background:
+        radial-gradient(65% 65% at 22% 28%, rgba(108, 92, 231, 0.58) 0%, transparent 72%),
+        radial-gradient(60% 60% at 78% 24%, rgba(41, 151, 255, 0.46) 0%, transparent 72%),
+        radial-gradient(65% 65% at 72% 82%, rgba(232, 121, 96, 0.36) 0%, transparent 72%),
+        radial-gradient(60% 60% at 24% 78%, rgba(45, 212, 191, 0.34) 0%, transparent 72%),
+        #12131a !important;
+      background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
     }
+
+    /* 独立极光雾面显影覆盖层（精准覆盖当前图片矩形，无论是否有 msrc 都清晰惊艳） */
+    .pswp__aurora {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(760px, calc(100vw - 32px));
+      height: 360px;
+      transform: translate(-50%, -50%) scale(0.99);
+      z-index: 99998;
+      border-radius: 14px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(68% 72% at 20% 28%, rgba(182, 168, 255, 0.88) 0%, transparent 66%),
+        radial-gradient(62% 68% at 82% 22%, rgba(140, 208, 255, 0.86) 0%, transparent 66%),
+        radial-gradient(68% 72% at 76% 82%, rgba(255, 194, 174, 0.82) 0%, transparent 66%),
+        radial-gradient(62% 68% at 22% 80%, rgba(146, 232, 220, 0.8) 0%, transparent 66%),
+        #eceff7;
+      background-size: 165% 165%, 165% 165%, 165% 165%, 165% 165%, 100% 100%;
+      animation: pswpAuroraDrift 7.5s ease-in-out infinite;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 14px 36px rgba(31, 38, 135, 0.08);
+      transition: opacity 0.36s cubic-bezier(0.28, 0.11, 0.32, 1), transform 0.42s cubic-bezier(0.28, 0.11, 0.32, 1), visibility 0.36s ease;
+    }
+    html[data-theme="dark"] .pswp__aurora {
+      background:
+        radial-gradient(68% 72% at 20% 28%, rgba(114, 96, 235, 0.7) 0%, transparent 66%),
+        radial-gradient(62% 68% at 82% 22%, rgba(46, 152, 255, 0.58) 0%, transparent 66%),
+        radial-gradient(68% 72% at 76% 82%, rgba(235, 126, 98, 0.48) 0%, transparent 66%),
+        radial-gradient(62% 68% at 22% 80%, rgba(45, 212, 191, 0.45) 0%, transparent 66%),
+        #12131a;
+      background-size: 165% 165%, 165% 165%, 165% 165%, 165% 165%, 100% 100%;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+    .pswp__aurora::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.5) 48%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(255, 255, 255, 0.5) 52%,
+        transparent 82%
+      );
+      animation: pswpAuroraSheen 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .pswp__aurora::before {
+      background: linear-gradient(
+        105deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.08) 48%,
+        rgba(255, 255, 255, 0.16) 50%,
+        rgba(255, 255, 255, 0.08) 52%,
+        transparent 82%
+      );
+    }
+    .pswp__aurora::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+      backdrop-filter: blur(28px) saturate(135%);
+      animation: pswpPulseGlow 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    /* 有缩略图底图时，转为轻柔半透明彩色磨砂薄雾（能透出轮廓并随加载丝滑显影） */
+    .pswp__aurora.is-translucent {
+      background:
+        radial-gradient(68% 72% at 20% 28%, rgba(182, 168, 255, 0.34) 0%, transparent 66%),
+        radial-gradient(62% 68% at 82% 22%, rgba(140, 208, 255, 0.32) 0%, transparent 66%),
+        radial-gradient(68% 72% at 76% 82%, rgba(255, 194, 174, 0.28) 0%, transparent 66%),
+        radial-gradient(62% 68% at 22% 80%, rgba(146, 232, 220, 0.28) 0%, transparent 66%),
+        rgba(245, 246, 252, 0.28);
+      background-size: 165% 165%, 165% 165%, 165% 165%, 165% 165%, 100% 100%;
+    }
+    .pswp__aurora.is-translucent::after {
+      -webkit-backdrop-filter: blur(14px) saturate(125%);
+      backdrop-filter: blur(14px) saturate(125%);
+    }
+    .pswp__aurora.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .pswp__aurora.is-error {
+      opacity: 1;
+      visibility: visible;
+      animation: none;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--divider);
+    }
+    .pswp__aurora.is-error::before,
+    .pswp__aurora.is-error::after { display: none; }
+
+    /* 居中极简进度提示（直接悬浮在极光雾面正中央，如 ChatGPT 生成态） */
     .pswp__load-pill {
       position: fixed;
       left: 50%;
-      bottom: calc(68px + env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(6px);
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
       z-index: 100000;
-      min-width: 158px;
-      max-width: calc(100vw - 36px);
-      padding: 8px 14px 9px;
-      border-radius: 999px;
-      background: var(--glass-bg-solid);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
-      color: var(--text);
-      font-size: 12px;
+      min-width: 156px;
+      max-width: calc(100vw - 44px);
+      padding: 13px 18px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 12px 32px rgba(31, 38, 135, 0.12);
+      color: #1d1d1f;
+      font-size: 13px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.28, 0.11, 0.32, 1), visibility 0.2s ease;
+      transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.28, 0.11, 0.32, 1), visibility 0.28s ease;
+    }
+    html[data-theme="dark"] .pswp__load-pill {
+      background: rgba(28, 28, 34, 0.66);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      color: #f5f5f7;
     }
     .pswp__load-pill.is-visible {
       opacity: 1;
       visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-    .pswp__load-pill.is-bing-offset {
-      bottom: calc(96px + env(safe-area-inset-bottom));
-    }
-    .pswp__load-pill.is-center {
-      bottom: auto;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      padding: 16px 20px 15px;
-      border-radius: 18px;
-      min-width: 168px;
+      transform: translate(-50%, -50%) scale(1);
     }
     .pswp__load-pill.is-error {
       pointer-events: auto;
       flex-direction: row;
       gap: 10px;
-      padding: 8px 10px 8px 14px;
+      padding: 10px 12px 10px 16px;
+      border-radius: 999px;
     }
     .pswp__load-row {
       display: inline-flex;
@@ -1556,29 +1667,29 @@
       white-space: nowrap;
     }
     .pswp__load-ring {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
       color: var(--blue);
     }
     .pswp__load-ring.is-spin {
       animation: pswpSpin 0.85s linear infinite;
     }
-    .pswp__load-pill.is-center .pswp__load-ring {
-      width: 24px;
-      height: 24px;
-    }
     .pswp__load-sub {
       font-size: 11px;
       color: var(--text-2);
       font-weight: 400;
+      margin-top: -2px;
     }
     .pswp__load-bar {
-      width: 100%;
+      width: 128px;
       height: 3px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: rgba(0, 0, 0, 0.08);
       overflow: hidden;
+    }
+    html[data-theme="dark"] .pswp__load-bar {
+      background: rgba(255, 255, 255, 0.16);
     }
     .pswp__load-bar > i {
       display: block;
@@ -1586,15 +1697,15 @@
       width: 0%;
       border-radius: 999px;
       background: var(--blue);
-      transition: width 0.14s ease-out;
+      transition: width 0.16s ease-out;
     }
     .pswp__load-retry {
-      height: 24px;
-      padding: 0 11px;
+      height: 26px;
+      padding: 0 12px;
       border-radius: 999px;
       background: var(--blue);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
     }
@@ -2238,7 +2349,7 @@
           doc.className += ' cdn-failed';
           return;
         }
-        loadScript('./assets/app.js?v=4', '', function () {}, function () {
+        loadScript('./assets/app.js?v=5', '', function () {}, function () {
           doc.className += ' cdn-failed';
         });
       }

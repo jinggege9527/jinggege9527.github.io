@@ -476,6 +476,7 @@
         ensurePhotoSwipe().then(function (PhotoSwipeCtor) {
           let dlMenuEl = null;
           let loadPillEl = null;
+          let auroraEl = null;
           let closeMenuDocHandler = null;
           let showDelayTimer = null;
 
@@ -528,6 +529,28 @@
             });
           }
 
+          function positionAurora(idx) {
+            if (!auroraEl) return;
+            const target = dataSource[idx];
+            const padTop = 68;
+            const padBot = isBing ? 92 : 72;
+            const padX = 16;
+            const availW = Math.max(160, window.innerWidth - padX * 2);
+            const availH = Math.max(160, window.innerHeight - padTop - padBot);
+            const nw = (target && target.width) || 16;
+            const nh = (target && target.height) || 9;
+            const scale = Math.min(availW / nw, availH / nh, 1.5);
+            const w = Math.min(availW, Math.max(180, Math.round(nw * scale)));
+            const h = Math.min(availH, Math.max(120, Math.round(nh * scale)));
+            const centerY = padTop + availH / 2;
+            auroraEl.style.width = w + 'px';
+            auroraEl.style.height = h + 'px';
+            auroraEl.style.top = centerY + 'px';
+            if (loadPillEl) {
+              loadPillEl.style.top = centerY + 'px';
+            }
+          }
+
           function renderLoadPill(forceImmediate) {
             if (!loadPillEl || !pswp) return;
             const idx = pswp.currIndex;
@@ -536,13 +559,17 @@
 
             if (!st || st.status === 'idle' || st.status === 'loaded') {
               clearShowTimer();
-              loadPillEl.classList.remove('is-visible', 'is-center', 'is-error');
+              loadPillEl.classList.remove('is-visible', 'is-error');
+              if (auroraEl) auroraEl.classList.remove('is-visible', 'is-translucent', 'is-error');
               return;
             }
 
+            positionAurora(idx);
+
             if (st.status === 'error') {
               clearShowTimer();
-              loadPillEl.className = 'pswp__load-pill is-visible is-error' + (isBing ? ' is-bing-offset' : '');
+              if (auroraEl) auroraEl.className = 'pswp__aurora is-error';
+              loadPillEl.className = 'pswp__load-pill is-visible is-error';
               loadPillEl.innerHTML =
                 '<span class="pswp__load-row">原图加载失败</span>' +
                 '<button type="button" class="pswp__load-retry">重试</button>';
@@ -578,10 +605,11 @@
               if (!loadPillEl || !pswp) return;
               const curSt = slideState[pswp.currIndex];
               if (!curSt || curSt.status !== 'loading') return;
-              const cls = ['pswp__load-pill', 'is-visible'];
-              if (!hasThumb) cls.push('is-center');
-              else if (isBing) cls.push('is-bing-offset');
-              loadPillEl.className = cls.join(' ');
+              positionAurora(pswp.currIndex);
+              if (auroraEl) {
+                auroraEl.className = 'pswp__aurora is-visible' + (hasThumb ? ' is-translucent' : '');
+              }
+              loadPillEl.className = 'pswp__load-pill is-visible';
             };
 
             if (forceImmediate || !hasThumb || hasPct) {
@@ -591,7 +619,7 @@
               showDelayTimer = setTimeout(() => {
                 showDelayTimer = null;
                 showNow();
-              }, 140);
+              }, 90);
             }
           }
 
@@ -738,6 +766,17 @@
           }
 
           pswp.on('uiRegister', function () {
+            pswp.ui.registerElement({
+              name: 'aurora',
+              order: 8,
+              isButton: false,
+              appendTo: 'root',
+              html: '',
+              onInit: function (el) {
+                auroraEl = el;
+              },
+            });
+
             pswp.ui.registerElement({
               name: 'load-pill',
               order: 10,
@@ -948,6 +987,7 @@
             }
             dlMenuEl = null;
             loadPillEl = null;
+            auroraEl = null;
             activePswp = null;
             activePswpCopy = null;
           });
