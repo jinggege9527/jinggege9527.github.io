@@ -750,7 +750,7 @@
       position: absolute;
       top: 0; right: 0; bottom: 0; left: 0;
       inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.08) 38%, transparent 65%);
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.14) 38%, transparent 65%);
       pointer-events: none;
     }
     .showcase-bar {
@@ -1161,6 +1161,83 @@
       pointer-events: none;
     }
 
+    /* 必应频道 16:9 网格、加载更多与底部版权提示 */
+    .bing-grid .tile { aspect-ratio: 16 / 9; }
+    .bing-load-more {
+      margin: 28px auto 0;
+      text-align: center;
+    }
+    .bing-more-btn {
+      height: 38px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+    .bing-more-btn:hover { opacity: 0.88; }
+    .bing-more-btn:active { transform: scale(0.96); }
+    .bing-skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .bing-skeleton-card { aspect-ratio: 16 / 9; border-radius: var(--radius); }
+    .bing-skeleton-card:nth-child(2) { animation-delay: 0.12s; }
+    .bing-skeleton-card:nth-child(3) { animation-delay: 0.24s; }
+    .bing-skeleton-card:nth-child(4) { animation-delay: 0.18s; }
+    .bing-skeleton-card:nth-child(5) { animation-delay: 0.30s; }
+    .bing-skeleton-card:nth-child(6) { animation-delay: 0.42s; }
+    .bing-error {
+      padding: 72px 20px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .bing-error .apple-btn {
+      margin-top: 14px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .tile.is-broken {
+      background: var(--surface-2);
+      cursor: default;
+    }
+    .tile.is-broken::before { display: none !important; }
+    .tile-broken-msg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .showcase-meta-bing { max-width: 72%; }
+    .showcase-title-bing {
+      font-size: clamp(20px, 2.4vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pswp__apple-caption-bing {
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+    .pswp__apple-caption-bing .cap-sep { margin: 0 7px; opacity: 0.55; }
+    @media (max-width: 1120px) {
+      .bing-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    }
+    @media (max-width: 560px) {
+      .bing-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .bing-skeleton-card { border-radius: 12px; }
+      .showcase-meta-bing { max-width: 100%; }
+    }
+
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .globalnav, .search-drawer { background: var(--nav-bg-solid); }
       .pswp__counter, .pswp__button, .pswp__apple-caption, .toast {
@@ -1208,10 +1285,8 @@
       <div class="skel-nav-inner">
         <span class="skel-brand">画廊</span>
         <div class="skel-nav-links">
-          <div class="skel-line" style="width:28px;height:12px;"></div>
-          <div class="skel-line" style="width:28px;height:12px;"></div>
           <div class="skel-line" style="width:30px;height:12px;"></div>
-          <div class="skel-line" style="width:28px;height:12px;"></div>
+          <div class="skel-line" style="width:30px;height:12px;"></div>
         </div>
         <div class="skel-nav-right">
           <div class="skel-dot" style="width:24px;height:24px;"></div>
@@ -1375,19 +1450,21 @@
   <div id="app" v-cloak>
     <header class="globalnav">
       <div class="nav-inner">
-        <a class="nav-brand" href="./" @click.prevent="resetFilters">画廊</a>
+        <a class="nav-brand" href="./" @click.prevent="goHome">画廊</a>
 
-        <nav class="nav-links" aria-label="筛选">
+        <nav class="nav-links" aria-label="频道">
           <button
-            v-for="f in filters"
-            :key="f.key"
             type="button"
             class="nav-link"
-            :class="{ active: activeFilter === f.key }"
-            @click="activeFilter = f.key"
-          >
-            {{ f.label }}
-          </button>
+            :class="{ active: activeTab === 'local' }"
+            @click="switchTab('local')"
+          >收藏</button>
+          <button
+            type="button"
+            class="nav-link"
+            :class="{ active: activeTab === 'bing' }"
+            @click="switchTab('bing')"
+          >必应</button>
         </nav>
 
         <div class="nav-right">
@@ -1420,7 +1497,7 @@
           class="search-field"
           v-model.trim="query"
           type="search"
-          placeholder="搜索"
+          :placeholder="activeTab === 'bing' ? '搜索标题、日期或摄影师' : '搜索分辨率或编号'"
           autocomplete="off"
           @keydown.esc="toggleSearch"
         >
@@ -1430,135 +1507,284 @@
 
     <main class="page-main">
       <div class="mobile-segmented" role="tablist">
-        <button
-          v-for="f in filters"
-          :key="'m-' + f.key"
-          type="button"
-          :class="{ active: activeFilter === f.key }"
-          @click="activeFilter = f.key"
-        >
-          {{ f.label }}
-        </button>
+        <button type="button" :class="{ active: activeTab === 'local' }" @click="switchTab('local')">收藏</button>
+        <button type="button" :class="{ active: activeTab === 'bing' }" @click="switchTab('bing')">必应</button>
       </div>
 
-      <section
-        v-if="heroItem"
-        class="showcase"
-        :class="{ 'is-loading': !heroLoaded }"
-        tabindex="0"
-        role="button"
-        :aria-label="heroItem.name"
-        @click="openItem(heroItem, $event.currentTarget)"
-        @keydown.enter.prevent="openItem(heroItem, $event.currentTarget)"
-      >
-        <img
-          :data-pswp-id="heroItem.id"
-          class="showcase-img"
-          :style="{ opacity: heroLoaded ? 1 : 0 }"
-          :src="heroSrc"
-          width="1600"
-          height="900"
-          :alt="heroItem.name"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          @load="heroLoaded = true"
-          @error="onHeroError"
-        >
-        <div class="showcase-scrim" aria-hidden="true"></div>
-        <div class="showcase-bar">
-          <div class="showcase-meta">
-            <div class="showcase-title">8K</div>
-            <div class="showcase-sub">{{ heroItem.w }} × {{ heroItem.h }}</div>
-          </div>
-          <div class="showcase-actions" @click.stop>
-            <button type="button" class="apple-btn apple-btn-glass" @click="copyUrl(heroItem)">复制</button>
-            <button type="button" class="apple-btn apple-btn-primary" @click="openItem(heroItem)">浏览</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="section-head">
-        <h1 class="section-title">
-          {{ activeFilterLabel }}
-          <span class="section-count">{{ filteredItems.length }}</span>
-        </h1>
-
-        <div class="section-tools">
-          <select class="apple-select hide-xs" v-model="sortBy" aria-label="排序">
-            <option value="asc">默认</option>
-            <option value="desc">倒序</option>
-            <option value="res">分辨率</option>
-            <option value="size">体积</option>
-            <option value="shuffle">随机</option>
-          </select>
-
-          <button v-if="sortBy === 'shuffle'" class="nav-icon-btn hide-xs" type="button" @click="reshuffle" aria-label="换一组" title="换一组">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
-              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
-              <line x1="4" y1="4" x2="9" y2="9"/>
-            </svg>
-          </button>
-
-          <div class="seg-control" role="group" aria-label="视图">
-            <button type="button" class="seg-item" :class="{ active: viewMode === 'grid' }" @click="setView('grid')">网格</button>
-            <button type="button" class="seg-item" :class="{ active: viewMode === 'masonry' }" @click="setView('masonry')">原比例</button>
-          </div>
-        </div>
-      </div>
-
-      <section v-if="gridItems.length" :class="viewMode === 'grid' ? 'apple-grid' : 'apple-masonry'" aria-live="polite">
-        <figure
-          v-for="(item, idx) in gridItems"
-          :key="item.id"
-          class="tile"
-          :class="{ 'is-loading': !loadedIds[item.id] }"
+      <!-- 频道一：私人收藏 -->
+      <template v-if="activeTab === 'local'">
+        <section
+          v-if="heroItem"
+          class="showcase"
+          :class="{ 'is-loading': !heroLoaded }"
           tabindex="0"
           role="button"
-          :style="viewMode === 'masonry'
-            ? { aspectRatio: item.tw + ' / ' + item.th, backgroundColor: item.color }
-            : { backgroundColor: item.color }"
-          :aria-label="`${item.w}×${item.h}`"
-          @click="openItem(item, $event.currentTarget)"
-          @keydown.enter.prevent="openItem(item, $event.currentTarget)"
-          @keydown.space.prevent="openItem(item, $event.currentTarget)"
+          :aria-label="heroItem.name"
+          @click="openItem(heroItem, $event.currentTarget)"
+          @keydown.enter.prevent="openItem(heroItem, $event.currentTarget)"
         >
           <img
-            :data-pswp-id="item.id"
-            class="tile-img"
-            :class="{ loaded: loadedIds[item.id] }"
-            :src="fallbackSrcs[item.id] || item.thumb"
-            :width="item.tw"
-            :height="item.th"
-            :alt="item.name"
-            :loading="idx < 6 ? 'eager' : 'lazy'"
+            :data-pswp-id="heroItem.id"
+            class="showcase-img"
+            :style="{ opacity: heroLoaded ? 1 : 0 }"
+            :src="heroSrc"
+            width="1600"
+            height="900"
+            :alt="heroItem.name"
+            loading="eager"
+            fetchpriority="high"
             decoding="async"
-            @load="markLoaded(item.id)"
-            @error="onThumbError(item)"
+            @load="heroLoaded = true"
+            @error="onHeroError"
           >
+          <div class="showcase-scrim" aria-hidden="true"></div>
+          <div class="showcase-bar">
+            <div class="showcase-meta">
+              <div class="showcase-title">8K</div>
+              <div class="showcase-sub">{{ heroItem.w }} × {{ heroItem.h }}</div>
+            </div>
+            <div class="showcase-actions" @click.stop>
+              <button type="button" class="apple-btn apple-btn-glass" @click="copyUrl(heroItem)">复制</button>
+              <button type="button" class="apple-btn apple-btn-primary" @click="openItem(heroItem)">浏览</button>
+            </div>
+          </div>
+        </section>
 
-          <span v-if="item.badge" class="tile-badge-touch">{{ item.badge }}</span>
+        <div class="section-head">
+          <h1 class="section-title">
+            {{ activeFilterLabel }}
+            <span class="section-count">{{ filteredItems.length }}</span>
+          </h1>
 
-          <figcaption class="tile-hud">
-            <span class="tile-hud-text">
-              <span class="tile-hud-no">{{ pad(item.id) }}</span>
-              <span class="tile-hud-spec">{{ item.w }} × {{ item.h }}</span>
-            </span>
-            <button type="button" class="tile-hud-btn" @click.stop="copyUrl(item)">复制</button>
-          </figcaption>
-        </figure>
-      </section>
+          <div class="section-tools">
+            <select class="apple-select" v-model="activeFilter" aria-label="筛选">
+              <option v-for="f in filters" :key="f.key" :value="f.key">{{ f.label }}</option>
+            </select>
 
-      <section v-else class="empty">
-        <div>无匹配结果</div>
-        <button type="button" class="apple-btn" @click="resetFilters">重置</button>
-      </section>
+            <select class="apple-select hide-xs" v-model="sortBy" aria-label="排序">
+              <option value="asc">默认</option>
+              <option value="desc">倒序</option>
+              <option value="res">分辨率</option>
+              <option value="size">体积</option>
+              <option value="shuffle">随机</option>
+            </select>
+
+            <button v-if="sortBy === 'shuffle'" class="nav-icon-btn hide-xs" type="button" @click="reshuffle" aria-label="换一组" title="换一组">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+            </button>
+
+            <div class="seg-control hide-xs" role="group" aria-label="视图">
+              <button type="button" class="seg-item" :class="{ active: viewMode === 'grid' }" @click="setView('grid')">网格</button>
+              <button type="button" class="seg-item" :class="{ active: viewMode === 'masonry' }" @click="setView('masonry')">原比例</button>
+            </div>
+          </div>
+        </div>
+
+        <section v-if="gridItems.length" :class="viewMode === 'grid' ? 'apple-grid' : 'apple-masonry'" aria-live="polite">
+          <figure
+            v-for="(item, idx) in gridItems"
+            :key="item.id"
+            class="tile"
+            :class="{ 'is-loading': !loadedIds[item.id] }"
+            tabindex="0"
+            role="button"
+            :style="viewMode === 'masonry'
+              ? { aspectRatio: item.tw + ' / ' + item.th, backgroundColor: item.color }
+              : { backgroundColor: item.color }"
+            :aria-label="`${item.w}×${item.h}`"
+            @click="openItem(item, $event.currentTarget)"
+            @keydown.enter.prevent="openItem(item, $event.currentTarget)"
+            @keydown.space.prevent="openItem(item, $event.currentTarget)"
+          >
+            <img
+              :data-pswp-id="item.id"
+              class="tile-img"
+              :class="{ loaded: loadedIds[item.id] }"
+              :src="fallbackSrcs[item.id] || item.thumb"
+              :width="item.tw"
+              :height="item.th"
+              :alt="item.name"
+              :loading="idx < 6 ? 'eager' : 'lazy'"
+              decoding="async"
+              @load="markLoaded(item.id)"
+              @error="onThumbError(item)"
+            >
+
+            <span v-if="item.badge" class="tile-badge-touch">{{ item.badge }}</span>
+
+            <figcaption class="tile-hud">
+              <span class="tile-hud-text">
+                <span class="tile-hud-no">{{ pad(item.id) }}</span>
+                <span class="tile-hud-spec">{{ item.w }} × {{ item.h }}</span>
+              </span>
+              <button type="button" class="tile-hud-btn" @click.stop="copyUrl(item)">复制</button>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section v-else class="empty">
+          <div>无匹配结果</div>
+          <button type="button" class="apple-btn" @click="resetFilters">重置</button>
+        </section>
+      </template>
+
+      <!-- 频道二：每日必应（2016–至今，按年分片 + 每日自动同步） -->
+      <template v-else>
+        <div v-if="bingLoading && !bingItems.length" aria-busy="true">
+          <div class="skel-block skel-hero"></div>
+          <div class="skel-head">
+            <div class="skel-head-left">
+              <div class="skel-line" style="width:68px;height:22px;"></div>
+              <div class="skel-line" style="width:32px;height:14px;"></div>
+            </div>
+            <div class="skel-head-right">
+              <div class="skel-line" style="width:82px;height:32px;"></div>
+              <div class="skel-line hide-xs" style="width:74px;height:32px;"></div>
+            </div>
+          </div>
+          <div class="bing-skeleton-grid">
+            <div class="skel-block bing-skeleton-card"></div>
+            <div class="skel-block bing-skeleton-card"></div>
+            <div class="skel-block bing-skeleton-card"></div>
+            <div class="skel-block bing-skeleton-card"></div>
+            <div class="skel-block bing-skeleton-card"></div>
+            <div class="skel-block bing-skeleton-card"></div>
+          </div>
+        </div>
+
+        <section v-else-if="bingError" class="bing-error">
+          <div>{{ bingError }}</div>
+          <button type="button" class="apple-btn" @click="loadBingYear(bingYear, true)">重试</button>
+        </section>
+
+        <template v-else>
+          <section
+            v-if="bingHeroItem"
+            class="showcase"
+            :class="{ 'is-loading': !bingHeroLoaded }"
+            tabindex="0"
+            role="button"
+            :aria-label="bingHeroItem.t"
+            @click="openBingItem(bingHeroItem)"
+            @keydown.enter.prevent="openBingItem(bingHeroItem)"
+          >
+            <img
+              :data-pswp-bing="bingHeroItem.d"
+              class="showcase-img"
+              :style="{ opacity: bingHeroLoaded ? 1 : 0 }"
+              :src="bingHeroSrc"
+              width="1600"
+              height="900"
+              :alt="bingHeroItem.t"
+              referrerpolicy="no-referrer"
+              loading="eager"
+              decoding="async"
+              @load="bingHeroLoaded = true"
+              @error="onBingHeroError"
+            >
+            <div class="showcase-scrim" aria-hidden="true"></div>
+            <div class="showcase-bar">
+              <div class="showcase-meta showcase-meta-bing">
+                <div class="showcase-title-bing">{{ bingHeroItem.t }}</div>
+                <div class="showcase-sub">{{ bingHeroItem.d }} · {{ bingHeroItem.uhd ? '4K' : '1080p' }}</div>
+              </div>
+              <div class="showcase-actions" @click.stop>
+                <button type="button" class="apple-btn apple-btn-glass" @click="copyBingUrl(bingHeroItem)">复制</button>
+                <button type="button" class="apple-btn apple-btn-primary" @click="openBingItem(bingHeroItem)">浏览</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="section-head">
+            <h1 class="section-title">
+              {{ bingYear }}
+              <span class="section-count">{{ filteredBingItems.length }}</span>
+            </h1>
+
+            <div class="section-tools">
+              <select class="apple-select" v-model.number="bingYear" aria-label="年份">
+                <option v-for="y in bingYears" :key="y.year" :value="y.year">{{ y.year }}</option>
+              </select>
+
+              <select class="apple-select hide-xs" v-model="bingSort" aria-label="排序">
+                <option value="desc">最新</option>
+                <option value="asc">最早</option>
+                <option value="shuffle">随机</option>
+              </select>
+
+              <button v-if="bingSort === 'shuffle'" class="nav-icon-btn hide-xs" type="button" @click="reshuffleBing" aria-label="换一组" title="换一组">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                  <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                  <line x1="4" y1="4" x2="9" y2="9"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <section v-if="visibleBingGrid.length" class="apple-grid bing-grid" aria-live="polite">
+            <figure
+              v-for="(item, idx) in visibleBingGrid"
+              :key="item.d"
+              class="tile"
+              :class="{ 'is-loading': !bingLoaded[item.d] && !bingBroken[item.d], 'is-broken': bingBroken[item.d] }"
+              tabindex="0"
+              role="button"
+              :aria-label="item.t"
+              @click="!bingBroken[item.d] && openBingItem(item)"
+              @keydown.enter.prevent="!bingBroken[item.d] && openBingItem(item)"
+              @keydown.space.prevent="!bingBroken[item.d] && openBingItem(item)"
+            >
+              <img
+                v-if="!bingBroken[item.d]"
+                :data-pswp-bing="item.d"
+                class="tile-img"
+                :class="{ loaded: bingLoaded[item.d] }"
+                :src="bingThumbFallback[item.d] || item.s"
+                width="640"
+                height="360"
+                :alt="item.t"
+                referrerpolicy="no-referrer"
+                :loading="idx < 6 ? 'eager' : 'lazy'"
+                decoding="async"
+                @load="markBingLoaded(item.d)"
+                @error="onBingThumbError(item)"
+              >
+              <span v-else class="tile-broken-msg">{{ item.d }}</span>
+
+              <span v-if="!bingBroken[item.d]" class="tile-badge-touch">{{ item.uhd ? '4K' : item.d.slice(5) }}</span>
+
+              <figcaption v-if="!bingBroken[item.d]" class="tile-hud">
+                <span class="tile-hud-text">
+                  <span class="tile-hud-no">{{ item.d.slice(5) }}</span>
+                  <span class="tile-hud-spec">{{ item.t }}</span>
+                </span>
+                <button type="button" class="tile-hud-btn" @click.stop="copyBingUrl(item)">复制</button>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section v-else class="empty">
+            <div>无匹配结果</div>
+            <button type="button" class="apple-btn" @click="query = ''">清空搜索</button>
+          </section>
+
+          <div v-if="hasMoreBing" ref="bingSentinel" class="bing-load-more">
+            <button type="button" class="bing-more-btn" @click="loadMoreBing">
+              加载更多（剩余 {{ filteredBingGrid.length - visibleBingGrid.length }}）
+            </button>
+          </div>
+        </template>
+      </template>
     </main>
 
     <footer class="footer">
       <div class="footer-inner">
-        <span>画廊 · {{ items.length }}</span>
+        <span>{{ activeTab === 'bing' ? `画廊 · 必应 · ${bingTotal || ''}` : `画廊 · ${items.length}` }}</span>
         <a href="https://github.com/jinggege9527/jinggege9527.github.io" target="_blank" rel="noopener">GitHub</a>
       </div>
     </footer>
@@ -1590,7 +1816,7 @@
           doc.className += ' cdn-failed';
           return;
         }
-        loadScript('./assets/app.js', '', function () {}, function () {
+        loadScript('./assets/app.js?v=2', '', function () {}, function () {
           doc.className += ' cdn-failed';
         });
       }

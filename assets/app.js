@@ -7,6 +7,7 @@
     'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js',
     'https://unpkg.com/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js',
   ];
+  const BING_PAGE_SIZE = 24;
 
   let pswpPromise = null;
   function ensurePhotoSwipe() {
@@ -34,17 +35,32 @@
     return pswpPromise;
   }
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildBingHeroUrl(item) {
+    if (!item) return '';
+    if (item.u && item.u.indexOf('bing.com/th?id=') !== -1) {
+      return item.u.split('&')[0] + '&pid=hp&w=1600&h=900&rs=1&c=4';
+    }
+    return item.u || item.s || '';
+  }
+
   const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
 
   createApp({
     setup() {
-      const items = RAW_ITEMS;
-      const query = ref('');
-      const searchOpen = ref(false);
-      const activeFilter = ref('all');
-      const sortBy = ref('asc');
-      const shuffleSeed = ref(1);
-      const viewMode = ref(readStore('gallery-view', 'grid'));
+      // 频道状态（支持 URL ?tab=bing&year=2026 初始化）
+      const initParams = new URLSearchParams(window.location.search);
+      const activeTab = ref(initParams.get('tab') === 'bing' ? 'bing' : 'local');
+      const initYearParam = parseInt(initParams.get('year') || '', 10);
+
+      // 主题状态
       const savedMode = readStore('gallery-material-mode', 'auto');
       const themeMode = ref(savedMode === 'dark' || savedMode === 'light' ? savedMode : 'auto');
       const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -63,14 +79,45 @@
         return themeMode.value === 'light' ? '浅色' : '深色';
       });
 
+      // 共用搜索 / 提示 / 预览引用
+      const query = ref('');
+      const searchOpen = ref(false);
       const searchEl = ref(null);
+      const toast = ref('');
+      let toastTimer = null;
+      let activePswp = null;
+      let activePswpCopy = null;
+
+      // ===== 频道一：私人收藏 =====
+      const items = RAW_ITEMS;
+      const activeFilter = ref('all');
+      const sortBy = ref('asc');
+      const shuffleSeed = ref(1);
+      const viewMode = ref(readStore('gallery-view', 'grid'));
       const loadedIds = reactive({});
       const fallbackSrcs = reactive({});
       const heroSrc = ref('./thumbs/8-hero.webp');
       const heroLoaded = ref(false);
-      const toast = ref('');
-      let toastTimer = null;
-      let activePswp = null;
+
+      // ===== 频道二：每日必应 =====
+      const bingYears = ref([]);
+      const bingTotal = ref(0);
+      const bingYear = ref(Number.isFinite(initYearParam) && initYearParam >= 2016 ? initYearParam : 0);
+      const bingItems = ref([]);
+      const bingCache = {};
+      const bingLoading = ref(false);
+      const bingError = ref('');
+      const bingSort = ref('desc');
+      const bingShuffleSeed = ref(1);
+      const bingLimit = ref(BING_PAGE_SIZE);
+      const bingLoaded = reactive({});
+      const bingThumbFallback = reactive({});
+      const bingBroken = reactive({});
+      const bingHeroLoaded = ref(false);
+      const bingHeroFallbackStage = ref(0);
+      const bingSentinel = ref(null);
+      let bingObserver = null;
+      let bingMetaLoaded = false;
 
       function readStore(key, fallback) {
         try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
@@ -79,18 +126,35 @@
         try { localStorage.setItem(key, val); } catch (_) {}
       }
 
+      function syncUrl() {
+        try {
+          if (activeTab.value === 'bing') {
+            const q = bingYear.value ? `?tab=bing&year=${bingYear.value}` : '?tab=bing';
+            window.history.replaceState(null, '', q);
+          } else {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        } catch (_) {}
+      }
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function formatSize(bytes) {
+        if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+        return (bytes / 1024).toFixed(0) + ' KB';
+      }
+      function seededScore(seedKey, seed) {
+        let x = Math.imul(seedKey ^ (seed * 2654435761), 1597334677);
+        x ^= x >>> 15;
+        return (x >>> 0) / 4294967295;
+      }
+
+      // ===== 私人收藏计算属性 =====
       const filters = computed(() => [
         { key: 'all', label: '全部', count: items.length },
         { key: '4k', label: '4K+', count: items.filter((i) => i.is4k).length },
         { key: 'uw', label: '21:9', count: items.filter((i) => i.isUltrawide).length },
         { key: 'std', label: '宽屏', count: items.filter((i) => !i.is4k && !i.isUltrawide).length },
       ]);
-
-      function seededScore(id, seed) {
-        let x = Math.imul(id ^ (seed * 2654435761), 1597334677);
-        x ^= x >>> 15;
-        return (x >>> 0) / 4294967295;
-      }
 
       const filteredItems = computed(() => {
         const q = query.value.toLowerCase();
@@ -128,11 +192,52 @@
         return hit ? hit.label : '全部';
       });
 
-      function pad(n) { return String(n).padStart(2, '0'); }
-      function formatSize(bytes) {
-        if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2) + ' MB';
-        return (bytes / 1024).toFixed(0) + ' KB';
-      }
+      // ===== 每日必应计算属性 =====
+      const filteredBingItems = computed(() => {
+        const q = query.value.toLowerCase();
+        let list = bingItems.value.filter((item) => {
+          if (!q) return true;
+          const hay = `${item.d} ${item.t || ''} ${item.c || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+        list = list.slice();
+        if (bingSort.value === 'asc') {
+          list.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+        } else if (bingSort.value === 'shuffle') {
+          const s = bingShuffleSeed.value;
+          list.sort((a, b) => {
+            const na = parseInt(a.d.replace(/-/g, ''), 10) || 0;
+            const nb = parseInt(b.d.replace(/-/g, ''), 10) || 0;
+            return seededScore(na, s) - seededScore(nb, s);
+          });
+        } else {
+          list.sort((a, b) => (a.d > b.d ? -1 : a.d < b.d ? 1 : 0));
+        }
+        return list;
+      });
+
+      const bingHeroItem = computed(() => {
+        if (query.value || bingSort.value !== 'desc') return null;
+        return filteredBingItems.value[0] || null;
+      });
+
+      const bingHeroSrc = computed(() => {
+        const item = bingHeroItem.value;
+        if (!item) return '';
+        if (bingHeroFallbackStage.value === 1) return item.f || item.u || item.s;
+        if (bingHeroFallbackStage.value >= 2) return item.u || item.s;
+        return buildBingHeroUrl(item);
+      });
+
+      const filteredBingGrid = computed(() => {
+        if (!bingHeroItem.value) return filteredBingItems.value;
+        return filteredBingItems.value.slice(1);
+      });
+
+      const visibleBingGrid = computed(() => filteredBingGrid.value.slice(0, bingLimit.value));
+      const hasMoreBing = computed(() => visibleBingGrid.value.length < filteredBingGrid.value.length);
+
+      // ===== 方法 =====
       function markLoaded(id) { loadedIds[id] = true; }
       function onThumbError(item) {
         if (!fallbackSrcs[item.id]) fallbackSrcs[item.id] = item.src;
@@ -142,7 +247,133 @@
       }
       function setView(mode) { viewMode.value = mode; writeStore('gallery-view', mode); }
       function reshuffle() { shuffleSeed.value += 1; }
+      function reshuffleBing() { bingShuffleSeed.value += 1; bingLimit.value = BING_PAGE_SIZE; }
       function resetFilters() { query.value = ''; activeFilter.value = 'all'; sortBy.value = 'asc'; }
+      function goHome() {
+        activeTab.value = 'local';
+        resetFilters();
+        syncUrl();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function switchTab(tab) {
+        if (activeTab.value === tab) return;
+        activeTab.value = tab;
+        query.value = '';
+        syncUrl();
+        window.scrollTo({ top: 0 });
+        if (tab === 'bing') ensureBingReady();
+      }
+
+      function markBingLoaded(date) { bingLoaded[date] = true; }
+      function onBingHeroError() {
+        if (bingHeroFallbackStage.value < 2) {
+          bingHeroFallbackStage.value += 1;
+        } else {
+          bingHeroLoaded.value = true;
+        }
+      }
+      function onBingThumbError(item) {
+        const cur = bingThumbFallback[item.d];
+        if (!cur && item.f && item.f !== item.s) {
+          bingThumbFallback[item.d] = item.f;
+        } else if (cur !== item.u && item.u && item.u !== (cur || item.s)) {
+          bingThumbFallback[item.d] = item.u;
+        } else {
+          bingBroken[item.d] = true;
+        }
+      }
+
+      function loadMoreBing() {
+        if (hasMoreBing.value) {
+          bingLimit.value += BING_PAGE_SIZE;
+        }
+      }
+
+      function setupBingObserver() {
+        if (bingObserver) {
+          bingObserver.disconnect();
+          bingObserver = null;
+        }
+        if (!('IntersectionObserver' in window) || !bingSentinel.value) return;
+        bingObserver = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting) && hasMoreBing.value) {
+            loadMoreBing();
+          }
+        }, { rootMargin: '420px 0px' });
+        bingObserver.observe(bingSentinel.value);
+      }
+
+      async function loadBingMeta() {
+        if (bingMetaLoaded) return;
+        const resp = await fetch('./data/bing/years.json', { cache: 'no-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const meta = await resp.json();
+        bingYears.value = meta.years || [];
+        bingTotal.value = meta.total || 0;
+        bingMetaLoaded = true;
+        if (bingYears.value.length) {
+          const valid = bingYears.value.some((y) => y.year === bingYear.value);
+          if (!valid) bingYear.value = bingYears.value[0].year;
+        }
+      }
+
+      async function loadBingYear(year, force) {
+        if (!year) return;
+        bingError.value = '';
+        bingHeroLoaded.value = false;
+        bingHeroFallbackStage.value = 0;
+        bingLimit.value = BING_PAGE_SIZE;
+
+        if (!force && bingCache[year]) {
+          bingItems.value = bingCache[year];
+          syncUrl();
+          nextTick(setupBingObserver);
+          return;
+        }
+
+        bingLoading.value = true;
+        bingItems.value = [];
+        try {
+          const resp = await fetch(`./data/bing/${year}.json`, { cache: 'no-cache' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const list = await resp.json();
+          bingCache[year] = Array.isArray(list) ? list : [];
+          bingItems.value = bingCache[year];
+          syncUrl();
+          nextTick(setupBingObserver);
+        } catch (err) {
+          bingError.value = '加载失败，请稍后重试';
+        } finally {
+          bingLoading.value = false;
+        }
+      }
+
+      async function ensureBingReady() {
+        bingLoading.value = true;
+        bingError.value = '';
+        try {
+          await loadBingMeta();
+          await loadBingYear(bingYear.value);
+        } catch (err) {
+          bingError.value = '加载失败，请稍后重试';
+          bingLoading.value = false;
+        }
+      }
+
+      watch(bingYear, (newY, oldY) => {
+        if (activeTab.value === 'bing' && bingMetaLoaded && newY && newY !== oldY) {
+          loadBingYear(newY);
+        }
+      });
+
+      watch([bingSentinel, hasMoreBing, activeTab], () => {
+        if (activeTab.value === 'bing') nextTick(setupBingObserver);
+      });
+
+      watch(query, () => {
+        if (activeTab.value === 'bing') bingLimit.value = BING_PAGE_SIZE;
+      });
 
       function onSystemThemeChange(e) { systemPrefersDark.value = e.matches; }
       watch(theme, () => {
@@ -186,41 +417,25 @@
         document.body.removeChild(ta);
       }
 
-      function copyUrl(item) {
-        var url = absoluteUrl(item);
+      function copyText(text) {
         if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(
+          navigator.clipboard.writeText(text).then(
             function () { showToast('已复制'); },
             function () {
-              try { legacyCopy(url); showToast('已复制'); } catch (_) { showToast('复制失败'); }
+              try { legacyCopy(text); showToast('已复制'); } catch (_) { showToast('复制失败'); }
             }
           );
           return;
         }
-        try { legacyCopy(url); showToast('已复制'); } catch (_) { showToast('复制失败'); }
+        try { legacyCopy(text); showToast('已复制'); } catch (_) { showToast('复制失败'); }
       }
 
-      // 构建 PhotoSwipe 5.4.4 原生画廊（60/120fps 双指焦点缩放 / 惯性拖拽 / 下拉关闭 / 缩略图无缝飞入）
-      function openItem(item) {
-        const list = filteredItems.value;
-        const startIdx = list.findIndex((i) => i.id === item.id);
-        if (startIdx < 0) return;
+      function copyUrl(item) { copyText(absoluteUrl(item)); }
+      function copyBingUrl(item) { copyText(item.u || item.s); }
 
+      // 通用 PhotoSwipe 5.4.4 启动器（私人收藏 & 每日必应共享同一套顶级交互）
+      function launchPhotoSwipe(dataSource, startIdx, onCopyCur, captionHtmlFn, fallbackOpenUrl) {
         ensurePhotoSwipe().then(function (PhotoSwipeCtor) {
-          const dataSource = list.map((it) => {
-            const isHero = heroItem.value && it.id === heroItem.value.id;
-            const thumbEl = document.querySelector(`img[data-pswp-id="${it.id}"]`);
-            return {
-              src: it.src,
-              msrc: isHero ? heroSrc.value : (fallbackSrcs[it.id] || it.thumb),
-              width: it.w,
-              height: it.h,
-              alt: it.name,
-              element: thumbEl || undefined,
-              itemData: it,
-            };
-          });
-
           const pswp = new PhotoSwipeCtor({
             dataSource: dataSource,
             index: startIdx,
@@ -234,7 +449,7 @@
             closeOnVerticalDrag: true,
             returnFocus: true,
             loop: true,
-            paddingFn: () => ({ top: 68, bottom: 68, left: 20, right: 20 }),
+            paddingFn: () => ({ top: 68, bottom: 72, left: 20, right: 20 }),
             secondaryZoomLevel: 1.75,
             maxZoomLevel: 2.5,
             arrowPrevSVG: '<svg aria-hidden="true" class="pswp__icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -251,7 +466,6 @@
           });
 
           pswp.on('uiRegister', function () {
-            // 复制直链
             pswp.ui.registerElement({
               name: 'copy',
               order: 11,
@@ -261,11 +475,10 @@
               title: '复制直链 (C)',
               onClick: function () {
                 const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
-                if (cur) copyUrl(cur);
+                if (cur) onCopyCur(cur);
               },
             });
 
-            // 新标签页查看原图
             pswp.ui.registerElement({
               name: 'original',
               order: 12,
@@ -276,14 +489,14 @@
               onInit: function (el) {
                 el.setAttribute('target', '_blank');
                 el.setAttribute('rel', 'noopener');
+                el.setAttribute('referrerpolicy', 'no-referrer');
                 pswp.on('change', function () {
-                  const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
-                  if (cur) el.href = cur.src;
+                  const slideData = pswp.currSlide && pswp.currSlide.data;
+                  if (slideData && slideData.src) el.href = slideData.src;
                 });
               },
             });
 
-            // 下载原图
             pswp.ui.registerElement({
               name: 'download',
               order: 13,
@@ -292,17 +505,20 @@
               html: '下载',
               title: '下载原图',
               onInit: function (el) {
+                el.setAttribute('target', '_blank');
+                el.setAttribute('rel', 'noopener');
+                el.setAttribute('referrerpolicy', 'no-referrer');
                 pswp.on('change', function () {
-                  const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
-                  if (cur) {
-                    el.href = cur.src;
-                    el.setAttribute('download', cur.name);
+                  const slideData = pswp.currSlide && pswp.currSlide.data;
+                  if (slideData && slideData.src) {
+                    el.href = slideData.src;
+                    if (slideData.dlName) el.setAttribute('download', slideData.dlName);
+                    else el.removeAttribute('download');
                   }
                 });
               },
             });
 
-            // 底部居中信息胶囊
             pswp.ui.registerElement({
               name: 'apple-caption',
               order: 9,
@@ -313,29 +529,100 @@
                 pswp.on('change', function () {
                   const cur = pswp.currSlide && pswp.currSlide.data && pswp.currSlide.data.itemData;
                   if (!cur) return;
-                  el.innerHTML = `<strong>${cur.name}</strong>${cur.w} × ${cur.h} · ${formatSize(cur.size)}`;
+                  el.innerHTML = captionHtmlFn(cur);
                 });
               },
             });
           });
 
+          // 确保外链图片带上 referrerpolicy，避免防盗链导致 403
+          pswp.on('contentLoad', function (e) {
+            if (e.content && e.content.data && e.content.data.noReferrer && e.content.element) {
+              e.content.element.setAttribute('referrerpolicy', 'no-referrer');
+            }
+          });
+
           pswp.on('destroy', function () {
             activePswp = null;
+            activePswpCopy = null;
           });
 
           activePswp = pswp;
+          activePswpCopy = onCopyCur;
           pswp.init();
         }).catch(function () {
-          // PhotoSwipe 两个 CDN 都失败时直接打开原图，绝不无响应
-          window.open(item.src, '_blank', 'noopener');
+          window.open(fallbackOpenUrl, '_blank', 'noopener');
         });
+      }
+
+      function openItem(item) {
+        const list = filteredItems.value;
+        const startIdx = list.findIndex((i) => i.id === item.id);
+        if (startIdx < 0) return;
+
+        const dataSource = list.map((it) => {
+          const isHero = heroItem.value && it.id === heroItem.value.id;
+          const thumbEl = document.querySelector(`img[data-pswp-id="${it.id}"]`);
+          return {
+            src: it.src,
+            msrc: isHero ? heroSrc.value : (fallbackSrcs[it.id] || it.thumb),
+            width: it.w,
+            height: it.h,
+            alt: it.name,
+            dlName: it.name,
+            element: thumbEl || undefined,
+            itemData: it,
+          };
+        });
+
+        launchPhotoSwipe(
+          dataSource,
+          startIdx,
+          copyUrl,
+          (cur) => `<strong>${escapeHtml(cur.name)}</strong>${cur.w} × ${cur.h} · ${formatSize(cur.size)}`,
+          item.src
+        );
+      }
+
+      function openBingItem(item) {
+        const list = filteredBingItems.value.filter((it) => !bingBroken[it.d]);
+        const startIdx = list.findIndex((it) => it.d === item.d);
+        if (startIdx < 0) return;
+
+        const dataSource = list.map((it) => {
+          const isHero = bingHeroItem.value && it.d === bingHeroItem.value.d;
+          const thumbEl = document.querySelector(`img[data-pswp-bing="${it.d}"]`);
+          return {
+            src: it.u || it.s,
+            msrc: isHero ? bingHeroSrc.value : (bingThumbFallback[it.d] || it.s),
+            width: it.uhd ? 3840 : 1920,
+            height: it.uhd ? 2160 : 1080,
+            alt: it.t,
+            dlName: `bing-${it.d}.jpg`,
+            noReferrer: true,
+            element: thumbEl || undefined,
+            itemData: it,
+          };
+        });
+
+        launchPhotoSwipe(
+          dataSource,
+          startIdx,
+          copyBingUrl,
+          (cur) => {
+            const q = cur.uhd ? '4K' : '1080p';
+            const copyTxt = cur.c ? ` · ${escapeHtml(cur.c)}` : '';
+            return `<strong>${escapeHtml(cur.t)}</strong>${escapeHtml(cur.d)} · ${q}${copyTxt}`;
+          },
+          item.u || item.s
+        );
       }
 
       function onKeydown(e) {
         if (activePswp) {
           if (e.key === 'c' || e.key === 'C') {
             const cur = activePswp.currSlide && activePswp.currSlide.data && activePswp.currSlide.data.itemData;
-            if (cur) copyUrl(cur);
+            if (cur && activePswpCopy) activePswpCopy(cur);
           }
           return;
         }
@@ -353,7 +640,8 @@
           if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemThemeChange);
           else if (mediaQuery.addListener) mediaQuery.addListener(onSystemThemeChange);
         }
-        // 空闲时预热 PhotoSwipe，点击零延迟
+        if (activeTab.value === 'bing') ensureBingReady();
+
         if (window.requestIdleCallback) {
           window.requestIdleCallback(() => { ensurePhotoSwipe().catch(() => {}); }, { timeout: 2500 });
         } else {
@@ -363,6 +651,10 @@
 
       onUnmounted(() => {
         window.removeEventListener('keydown', onKeydown);
+        if (bingObserver) {
+          bingObserver.disconnect();
+          bingObserver = null;
+        }
         if (mediaQuery) {
           if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', onSystemThemeChange);
           else if (mediaQuery.removeListener) mediaQuery.removeListener(onSystemThemeChange);
@@ -374,13 +666,24 @@
       });
 
       return {
-        items, query, searchOpen, activeFilter, activeFilterLabel,
-        sortBy, viewMode, theme, themeMode, themeLabel, themeTooltip,
-        searchEl, loadedIds, fallbackSrcs, heroSrc, heroLoaded, toast,
+        // 频道与通用
+        activeTab, switchTab, goHome,
+        query, searchOpen, searchEl, toggleSearch,
+        theme, themeMode, themeLabel, themeTooltip, cycleThemeMode,
+        toast,
+        // 私人收藏
+        items, activeFilter, activeFilterLabel, sortBy, viewMode,
+        loadedIds, fallbackSrcs, heroSrc, heroLoaded,
         filters, filteredItems, heroItem, gridItems,
         pad, formatSize, markLoaded, onThumbError, onHeroError,
-        setView, cycleThemeMode, toggleSearch, reshuffle, resetFilters,
-        copyUrl, openItem,
+        setView, reshuffle, resetFilters, copyUrl, openItem,
+        // 每日必应
+        bingYears, bingTotal, bingYear, bingItems, bingLoading, bingError,
+        bingSort, bingLoaded, bingThumbFallback, bingBroken,
+        bingHeroLoaded, bingHeroItem, bingHeroSrc,
+        filteredBingItems, filteredBingGrid, visibleBingGrid, hasMoreBing,
+        bingSentinel, markBingLoaded, onBingHeroError, onBingThumbError,
+        loadBingYear, loadMoreBing, reshuffleBing, copyBingUrl, openBingItem,
       };
     },
   }).mount('#app');
