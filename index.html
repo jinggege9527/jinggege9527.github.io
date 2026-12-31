@@ -702,24 +702,63 @@
 
     .mobile-segmented {
       display: none;
+      position: relative;
+      grid-template-columns: 1fr 1fr;
       margin-bottom: 16px;
       padding: 3px;
       border-radius: 999px;
       background: var(--surface-2);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-segmented .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      bottom: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: var(--pill-active-bg);
+      box-shadow: var(--pill-active-shadow);
+      transform: translateX(0);
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .mobile-segmented .seg-thumb.is-right {
+      transform: translateX(100%);
     }
     .mobile-segmented button {
-      flex: 1;
+      position: relative;
+      z-index: 1;
       height: 32px;
       border-radius: 999px;
+      background: transparent;
       font-size: 12.5px;
       font-weight: 500;
       color: var(--text-2);
-      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.24s ease, transform 0.14s ease;
+    }
+    .mobile-segmented button:active {
+      transform: scale(0.97);
     }
     .mobile-segmented button.active {
-      background: var(--pill-active-bg);
       color: var(--text);
-      box-shadow: var(--pill-active-shadow);
+      font-weight: 600;
+    }
+
+    @keyframes tabPanelIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: tabPanelIn 0.28s cubic-bezier(0.28, 0.11, 0.32, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-segmented .seg-thumb,
+      .seg-control .seg-thumb { transition-duration: 0.08s; }
+      .tab-panel { animation: none; }
     }
 
     /* 主视觉 */
@@ -856,24 +895,48 @@
     .apple-select option { background: var(--bg); color: var(--text); }
 
     .seg-control {
-      display: inline-flex;
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
       padding: 3px;
       border-radius: 999px;
       background: var(--surface-2);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seg-control .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      bottom: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: var(--pill-active-bg);
+      box-shadow: var(--pill-active-shadow);
+      transform: translateX(0);
+      transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .seg-control .seg-thumb.is-right {
+      transform: translateX(100%);
     }
     .seg-item {
+      position: relative;
+      z-index: 1;
       height: 26px;
       padding: 0 12px;
       border-radius: 999px;
+      background: transparent;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-2);
-      transition: all 0.2s cubic-bezier(0.28, 0.11, 0.32, 1);
+      white-space: nowrap;
+      transition: color 0.22s ease;
     }
     .seg-item.active {
-      background: var(--pill-active-bg);
       color: var(--text);
-      box-shadow: var(--pill-active-shadow);
+      font-weight: 600;
     }
 
     /* 画廊网格 */
@@ -1775,7 +1838,7 @@
     @media (max-width: 820px) {
       .nav-inner { grid-template-columns: auto auto; justify-content: space-between; }
       .nav-links { display: none; }
-      .mobile-segmented { display: flex; }
+      .mobile-segmented { display: grid; }
       .pswp__button--arrow { width: 38px !important; height: 38px !important; }
     }
 
@@ -1816,7 +1879,7 @@
 
     <div class="skel-main">
       <div class="skel-mobile-seg">
-        <span></span><span></span><span></span><span></span>
+        <span></span><span></span>
       </div>
 
       <div class="skel-block skel-hero">
@@ -2025,12 +2088,13 @@
 
     <main class="page-main">
       <div class="mobile-segmented" role="tablist">
+        <span class="seg-thumb" :class="{ 'is-right': activeTab === 'bing' }" aria-hidden="true"></span>
         <button type="button" :class="{ active: activeTab === 'local' }" @click="switchTab('local')">收藏</button>
         <button type="button" :class="{ active: activeTab === 'bing' }" @click="switchTab('bing')">必应</button>
       </div>
 
       <!-- 频道一：私人收藏 -->
-      <template v-if="activeTab === 'local'">
+      <div v-if="activeTab === 'local'" key="tab-local" class="tab-panel">
         <section
           v-if="heroItem"
           class="showcase"
@@ -2096,6 +2160,7 @@
             </button>
 
             <div class="seg-control hide-xs" role="group" aria-label="视图">
+              <span class="seg-thumb" :class="{ 'is-right': viewMode === 'masonry' }" aria-hidden="true"></span>
               <button type="button" class="seg-item" :class="{ active: viewMode === 'grid' }" @click="setView('grid')">网格</button>
               <button type="button" class="seg-item" :class="{ active: viewMode === 'masonry' }" @click="setView('masonry')">原比例</button>
             </div>
@@ -2148,10 +2213,10 @@
           <div>无匹配结果</div>
           <button type="button" class="apple-btn" @click="resetFilters">重置</button>
         </section>
-      </template>
+      </div>
 
       <!-- 频道二：每日必应（2016–至今，按年分片 + 每日自动同步） -->
-      <template v-else>
+      <div v-else key="tab-bing" class="tab-panel">
         <div v-if="bingLoading && !bingItems.length" aria-busy="true">
           <div class="skel-block skel-hero"></div>
           <div class="skel-head">
@@ -2315,7 +2380,7 @@
             </button>
           </div>
         </template>
-      </template>
+      </div>
     </main>
 
     <footer class="footer">
