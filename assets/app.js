@@ -426,7 +426,7 @@
         activeSelectId.value = '';
         tabSliding.value = true;
         if (tabSlideTimer) clearTimeout(tabSlideTimer);
-        tabSlideTimer = setTimeout(() => { tabSliding.value = false; }, 340);
+        tabSlideTimer = setTimeout(() => { tabSliding.value = false; }, 420);
         activeTab.value = tab;
         query.value = '';
         syncUrl();
