@@ -83,7 +83,140 @@
 
   const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
 
-  createApp({
+  // 全局互斥状态：同一时刻只允许展开一个自定义下拉菜单
+  const activeSelectId = ref('');
+  let selectUidCounter = 0;
+
+  const LiquidSelect = {
+    name: 'LiquidSelect',
+    props: {
+      modelValue: { type: [String, Number], required: true },
+      options: { type: Array, default: () => [] },
+      ariaLabel: { type: String, default: '' },
+    },
+    emits: ['update:modelValue'],
+    setup(props, { emit }) {
+      const uid = 'lg-sel-' + (++selectUidCounter);
+      const rootEl = ref(null);
+      const triggerEl = ref(null);
+      const focusIdx = ref(-1);
+
+      const isOpen = computed(() => activeSelectId.value === uid);
+      const currentOption = computed(() =>
+        props.options.find((o) => o.value === props.modelValue) || props.options[0] || { label: '' }
+      );
+
+      function open() {
+        activeSelectId.value = uid;
+        const cur = props.options.findIndex((o) => o.value === props.modelValue);
+        focusIdx.value = cur >= 0 ? cur : 0;
+        nextTick(() => {
+          const el = rootEl.value && rootEl.value.querySelector('.lg-select-opt.is-selected');
+          if (el && el.scrollIntoView) {
+            try { el.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+          }
+        });
+      }
+      function close(returnFocus) {
+        if (activeSelectId.value === uid) activeSelectId.value = '';
+        focusIdx.value = -1;
+        if (returnFocus && triggerEl.value) triggerEl.value.focus();
+      }
+      function toggle() {
+        if (isOpen.value) close(false);
+        else open();
+      }
+      function choose(opt) {
+        emit('update:modelValue', opt.value);
+        close(true);
+      }
+
+      function onDocPointerDown(e) {
+        if (!isOpen.value) return;
+        if (rootEl.value && !rootEl.value.contains(e.target)) close(false);
+      }
+
+      function onTriggerKeydown(e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen.value) {
+            open();
+            return;
+          }
+          const len = props.options.length;
+          if (!len) return;
+          const step = e.key === 'ArrowDown' ? 1 : -1;
+          focusIdx.value = (focusIdx.value + step + len) % len;
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!isOpen.value) open();
+          else if (focusIdx.value >= 0 && props.options[focusIdx.value]) {
+            choose(props.options[focusIdx.value]);
+          }
+        } else if (e.key === 'Escape' && isOpen.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          close(true);
+        } else if (e.key === 'Tab' && isOpen.value) {
+          close(false);
+        }
+      }
+
+      onMounted(() => {
+        document.addEventListener('pointerdown', onDocPointerDown, true);
+      });
+      onUnmounted(() => {
+        document.removeEventListener('pointerdown', onDocPointerDown, true);
+        if (activeSelectId.value === uid) activeSelectId.value = '';
+      });
+
+      return { rootEl, triggerEl, isOpen, currentOption, focusIdx, toggle, choose, onTriggerKeydown };
+    },
+    template: `
+      <div ref="rootEl" class="lg-select" :class="{ 'is-open': isOpen }">
+        <button
+          ref="triggerEl"
+          type="button"
+          class="lg-select-trigger"
+          role="combobox"
+          :aria-expanded="isOpen ? 'true' : 'false'"
+          aria-haspopup="listbox"
+          :aria-label="ariaLabel"
+          @click="toggle"
+          @keydown="onTriggerKeydown"
+        >
+          <span>{{ currentOption.label }}</span>
+          <svg class="lg-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="lg-select-menu" role="listbox" :aria-label="ariaLabel">
+          <button
+            v-for="(opt, idx) in options"
+            :key="opt.value"
+            type="button"
+            class="lg-select-opt"
+            role="option"
+            :aria-selected="opt.value === modelValue ? 'true' : 'false'"
+            :class="{ 'is-selected': opt.value === modelValue, 'is-focus': idx === focusIdx }"
+            @mouseenter="focusIdx = idx"
+            @click="choose(opt)"
+          >
+            <span class="lg-select-opt-left">
+              <span>{{ opt.label }}</span>
+              <span v-if="opt.meta !== undefined && opt.meta !== ''" class="lg-select-opt-meta">{{ opt.meta }}</span>
+            </span>
+            <svg class="lg-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `,
+  };
+
+  const app = createApp({
+    components: { LiquidSelect },
     setup() {
       // 频道状态（支持 URL ?tab=bing&year=2026 初始化）
       const initParams = new URLSearchParams(window.location.search);
@@ -288,6 +421,7 @@
 
       function switchTab(tab) {
         if (activeTab.value === tab) return;
+        activeSelectId.value = '';
         activeTab.value = tab;
         query.value = '';
         syncUrl();
@@ -1182,6 +1316,25 @@
         }
       });
 
+      const filterSelectOptions = computed(() =>
+        filters.value.map((f) => ({ value: f.key, label: f.label, meta: f.count }))
+      );
+      const localSortOptions = [
+        { value: 'asc', label: '默认' },
+        { value: 'desc', label: '倒序' },
+        { value: 'res', label: '分辨率' },
+        { value: 'size', label: '体积' },
+        { value: 'shuffle', label: '随机' },
+      ];
+      const bingYearOptions = computed(() =>
+        bingYears.value.map((y) => ({ value: y.year, label: String(y.year), meta: y.count }))
+      );
+      const bingSortOptions = [
+        { value: 'desc', label: '最新' },
+        { value: 'asc', label: '最早' },
+        { value: 'shuffle', label: '随机' },
+      ];
+
       return {
         // 频道与通用
         activeTab, switchTab, goHome,
@@ -1191,11 +1344,11 @@
         // 私人收藏
         items, activeFilter, activeFilterLabel, sortBy, viewMode,
         loadedIds, fallbackSrcs, heroSrc, heroLoaded,
-        filters, filteredItems, heroItem, gridItems,
+        filters, filterSelectOptions, localSortOptions, filteredItems, heroItem, gridItems,
         pad, formatSize, markLoaded, onThumbError, onHeroError,
         setView, reshuffle, resetFilters, copyUrl, openItem,
         // 每日必应
-        bingYears, bingTotal, bingYear, bingItems, bingLoading, bingError,
+        bingYears, bingYearOptions, bingSortOptions, bingTotal, bingYear, bingItems, bingLoading, bingError,
         bingSort, bingLoaded, bingThumbFallback, bingBroken,
         bingHeroLoaded, bingHeroItem, bingHeroSrc,
         filteredBingItems, filteredBingGrid, visibleBingGrid, hasMoreBing,
@@ -1203,5 +1356,6 @@
         loadBingYear, loadMoreBing, reshuffleBing, copyBingUrl, openBingItem, bingMeta,
       };
     },
-  }).mount('#app');
+  });
+  app.mount('#app');
 })();
