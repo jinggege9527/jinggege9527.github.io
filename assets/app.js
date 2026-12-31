@@ -259,6 +259,8 @@
       const sortBy = ref('asc');
       const shuffleSeed = ref(1);
       const viewMode = ref(readStore('gallery-view', 'grid'));
+      const viewSliding = ref(false);
+      let viewSlideTimer = null;
       const loadedIds = reactive({});
       const fallbackSrcs = reactive({});
       const heroSrc = ref('./thumbs/8-hero.webp');
@@ -410,7 +412,14 @@
       function onHeroError() {
         if (heroSrc.value !== './imgs/8.jpg') heroSrc.value = './imgs/8.jpg';
       }
-      function setView(mode) { viewMode.value = mode; writeStore('gallery-view', mode); }
+      function setView(mode) {
+        if (viewMode.value === mode) return;
+        viewSliding.value = true;
+        if (viewSlideTimer) clearTimeout(viewSlideTimer);
+        viewSlideTimer = setTimeout(() => { viewSliding.value = false; }, 420);
+        viewMode.value = mode;
+        writeStore('gallery-view', mode);
+      }
       function reshuffle() { shuffleSeed.value += 1; }
       function reshuffleBing() { bingShuffleSeed.value += 1; bingLimit.value = BING_PAGE_SIZE; }
       function resetFilters() { query.value = ''; activeFilter.value = 'all'; sortBy.value = 'asc'; }
@@ -1361,7 +1370,7 @@
         theme, themeMode, themeLabel, themeTooltip, cycleThemeMode,
         toast,
         // 私人收藏
-        items, activeFilter, activeFilterLabel, sortBy, viewMode,
+        items, activeFilter, activeFilterLabel, sortBy, viewMode, viewSliding,
         loadedIds, fallbackSrcs, heroSrc, heroLoaded,
         filters, filterSelectOptions, localSortOptions, filteredItems, heroItem, gridItems,
         pad, formatSize, markLoaded, onThumbError, onHeroError,
