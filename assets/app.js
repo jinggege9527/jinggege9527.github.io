@@ -1289,9 +1289,21 @@
         }
       }
 
+      // 禁止页面主体被双指捏合误放大（仅在未打开 PhotoSwipe 预览时生效，看图双指缩放 100% 保留）
+      function onGestureStart(e) {
+        if (!activePswp && e.cancelable) e.preventDefault();
+      }
+      function onTouchMoveGuard(e) {
+        if (!activePswp && e.touches && e.touches.length > 1 && e.cancelable) {
+          e.preventDefault();
+        }
+      }
+
       onMounted(() => {
         document.documentElement.classList.add('app-ready');
         window.addEventListener('keydown', onKeydown);
+        document.addEventListener('gesturestart', onGestureStart, { passive: false });
+        document.addEventListener('touchmove', onTouchMoveGuard, { passive: false });
         if (mediaQuery) {
           if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemThemeChange);
           else if (mediaQuery.addListener) mediaQuery.addListener(onSystemThemeChange);
@@ -1307,6 +1319,8 @@
 
       onUnmounted(() => {
         window.removeEventListener('keydown', onKeydown);
+        document.removeEventListener('gesturestart', onGestureStart);
+        document.removeEventListener('touchmove', onTouchMoveGuard);
         if (bingObserver) {
           bingObserver.disconnect();
           bingObserver = null;
