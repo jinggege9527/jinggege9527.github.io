@@ -535,10 +535,11 @@
     }
     .skel-mobile-seg {
       display: none;
-      height: 38px;
-      margin-bottom: 16px;
+      width: 224px;
+      height: 42px;
+      margin: 0 auto 16px;
       border-radius: 999px;
-      padding: 3px;
+      padding: 4px;
       background: var(--skel-base);
       box-shadow: inset 0 0 0 1px var(--skel-ring);
       gap: 4px;
@@ -749,48 +750,99 @@
 
     .mobile-segmented {
       display: none;
-      position: relative;
+      position: sticky;
+      top: 58px;
+      z-index: 45;
       grid-template-columns: 1fr 1fr;
-      margin-bottom: 16px;
-      padding: 3px;
+      width: 224px;
+      margin: 0 auto 16px;
+      padding: 4px;
       border-radius: 999px;
-      background: var(--lg-track);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
-      backdrop-filter: saturate(180%) blur(18px);
-      border: 1px solid var(--lg-outline);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+      background: var(--lg-bg);
+      -webkit-backdrop-filter: saturate(200%) blur(24px);
+      backdrop-filter: saturate(200%) blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+        0 8px 24px rgba(0, 0, 0, 0.09),
+        0 1px 3px rgba(0, 0, 0, 0.05);
       -webkit-tap-highlight-color: transparent;
+      transition: box-shadow 0.25s ease;
     }
     html[data-theme="dark"] .mobile-segmented {
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      background: rgba(30, 30, 36, 0.54);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    html.has-lg-svg .mobile-segmented {
+      backdrop-filter: url(#liquid-glass-lens) saturate(210%) blur(18px);
     }
     .mobile-segmented .seg-thumb {
       position: absolute;
-      top: 3px;
-      left: 3px;
-      bottom: 3px;
-      width: calc(50% - 3px);
+      top: 4px;
+      left: 4px;
+      bottom: 4px;
+      width: calc(50% - 4px);
       border-radius: 999px;
-      background: var(--lg-thumb);
-      -webkit-backdrop-filter: saturate(190%) blur(16px);
-      backdrop-filter: saturate(190%) blur(16px);
-      box-shadow: var(--lg-thumb-shadow);
-      transform: translateX(0);
-      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 246, 252, 0.68) 100%);
+      -webkit-backdrop-filter: saturate(200%) blur(16px);
+      backdrop-filter: saturate(200%) blur(16px);
+      box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.12),
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+      transform: translateX(0) scale(1);
+      transition:
+        transform 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+        background 0.22s ease,
+        box-shadow 0.26s ease;
       will-change: transform;
       pointer-events: none;
       z-index: 0;
     }
+    html[data-theme="dark"] .mobile-segmented .seg-thumb {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
     .mobile-segmented .seg-thumb.is-right {
-      transform: translateX(100%);
+      transform: translateX(100%) scale(1);
+    }
+    /* iOS 26 液态水滴滑动张力：滑动瞬间变得更通透、微微膨胀并亮起折射边 */
+    .mobile-segmented .seg-thumb.is-sliding {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(236, 244, 255, 0.36) 100%);
+      box-shadow:
+        0 6px 18px rgba(0, 113, 227, 0.16),
+        0 2px 6px rgba(0, 0, 0, 0.1),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(120, 180, 255, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+      transform: translateX(0) scale(1.06, 1.1);
+    }
+    .mobile-segmented .seg-thumb.is-right.is-sliding {
+      transform: translateX(100%) scale(1.06, 1.1);
+    }
+    html[data-theme="dark"] .mobile-segmented .seg-thumb.is-sliding {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(160, 210, 255, 0.12) 100%);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.24);
     }
     .mobile-segmented button {
       position: relative;
       z-index: 1;
-      height: 32px;
+      height: 34px;
       border-radius: 999px;
       background: transparent;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-2);
       -webkit-tap-highlight-color: transparent;
@@ -959,6 +1011,7 @@
       align-items: center;
       gap: 6px;
       white-space: nowrap;
+      outline: none;
       cursor: pointer;
       transition: background-color 0.18s ease, box-shadow 0.2s ease, transform 0.14s ease, border-color 0.2s ease;
     }
@@ -2295,7 +2348,7 @@
 
     <main class="page-main">
       <div class="mobile-segmented" role="tablist">
-        <span class="seg-thumb" :class="{ 'is-right': activeTab === 'bing' }" aria-hidden="true"></span>
+        <span class="seg-thumb" :class="{ 'is-right': activeTab === 'bing', 'is-sliding': tabSliding }" aria-hidden="true"></span>
         <button type="button" :class="{ active: activeTab === 'local' }" @click="switchTab('local')">收藏</button>
         <button type="button" :class="{ active: activeTab === 'bing' }" @click="switchTab('bing')">必应</button>
       </div>
@@ -2628,7 +2681,7 @@
           doc.className += ' cdn-failed';
           return;
         }
-        loadScript('./assets/app.js?v=9', '', function () {}, function () {
+        loadScript('./assets/app.js?v=10', '', function () {}, function () {
           doc.className += ' cdn-failed';
         });
       }

@@ -221,6 +221,8 @@
       // 频道状态（支持 URL ?tab=bing&year=2026 初始化）
       const initParams = new URLSearchParams(window.location.search);
       const activeTab = ref(initParams.get('tab') === 'bing' ? 'bing' : 'local');
+      const tabSliding = ref(false);
+      let tabSlideTimer = null;
       const initYearParam = parseInt(initParams.get('year') || '', 10);
 
       // 主题状态
@@ -422,6 +424,9 @@
       function switchTab(tab) {
         if (activeTab.value === tab) return;
         activeSelectId.value = '';
+        tabSliding.value = true;
+        if (tabSlideTimer) clearTimeout(tabSlideTimer);
+        tabSlideTimer = setTimeout(() => { tabSliding.value = false; }, 340);
         activeTab.value = tab;
         query.value = '';
         syncUrl();
@@ -1337,7 +1342,7 @@
 
       return {
         // 频道与通用
-        activeTab, switchTab, goHome,
+        activeTab, tabSliding, switchTab, goHome,
         query, searchOpen, searchEl, toggleSearch,
         theme, themeMode, themeLabel, themeTooltip, cycleThemeMode,
         toast,
