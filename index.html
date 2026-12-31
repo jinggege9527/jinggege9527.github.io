@@ -50,6 +50,12 @@
       }
       if (typeof Proxy === 'undefined' || typeof Promise === 'undefined') {
         doc.className += ' legacy-mode';
+      } else {
+        // 仅在 Chromium (Chrome / Edge) 开启 SVG backdrop-filter 折射，避免 iOS Safari / 微信整条失效
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPad|iPhone|iPod/.test(ua);
+        var isChromium = /Chrome\/|Edg\//.test(ua) && !isIOS;
+        if (isChromium) doc.className += ' has-lg-svg';
       }
     })();
   </script>
@@ -281,6 +287,16 @@
       --card-shadow-hover: 0 22px 48px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
       --pill-active-bg: #ffffff;
       --pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
+      /* Apple Liquid Glass 光学令牌（浅色） */
+      --lg-bg: rgba(255, 255, 255, 0.56);
+      --lg-bg-strong: rgba(255, 255, 255, 0.72);
+      --lg-track: rgba(118, 118, 128, 0.12);
+      --lg-thumb: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 248, 252, 0.78) 100%);
+      --lg-border: rgba(255, 255, 255, 0.78);
+      --lg-outline: rgba(0, 0, 0, 0.07);
+      --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.52);
+      --lg-shadow: 0 8px 24px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05);
+      --lg-thumb-shadow: 0 3px 10px rgba(0, 0, 0, 0.11), 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
       --skel-base: #e9e9ee;
       --skel-base-strong: #dedee6;
       --skel-ring: rgba(0, 0, 0, 0.05);
@@ -311,6 +327,16 @@
       --card-shadow-hover: 0 26px 56px rgba(0, 0, 0, 0.6);
       --pill-active-bg: #3a3a3c;
       --pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      /* Apple Liquid Glass 光学令牌（深色） */
+      --lg-bg: rgba(28, 28, 32, 0.52);
+      --lg-bg-strong: rgba(34, 34, 38, 0.68);
+      --lg-track: rgba(120, 120, 128, 0.24);
+      --lg-thumb: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
+      --lg-border: rgba(255, 255, 255, 0.20);
+      --lg-outline: rgba(255, 255, 255, 0.10);
+      --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --lg-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.25);
+      --lg-thumb-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
       --skel-base: #1a1a1d;
       --skel-base-strong: #26262b;
       --skel-ring: rgba(255, 255, 255, 0.06);
@@ -593,16 +619,23 @@
     button, input, select { font: inherit; color: inherit; }
     button { border: 0; background: transparent; padding: 0; cursor: pointer; }
 
-    /* Apple Global Nav */
+    /* Apple Global Nav（液态玻璃） */
     .globalnav {
       position: sticky;
       top: 0;
       z-index: 50;
       height: 48px;
-      background: var(--nav-bg);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--divider);
+      background: var(--lg-bg);
+      -webkit-backdrop-filter: saturate(195%) blur(22px);
+      backdrop-filter: saturate(195%) blur(22px);
+      border-bottom: 1px solid var(--lg-outline);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 4px 18px rgba(0, 0, 0, 0.035);
+    }
+    html[data-theme="dark"] .globalnav {
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 6px 20px rgba(0, 0, 0, 0.32);
+    }
+    html.has-lg-svg .globalnav {
+      backdrop-filter: url(#liquid-glass-lens) saturate(195%) blur(18px);
     }
     .nav-inner {
       max-width: 1440px;
@@ -664,10 +697,13 @@
     .nav-text-btn:hover { background: var(--surface-2); color: var(--text); }
 
     .search-drawer {
-      background: var(--nav-bg);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 48px;
+      z-index: 49;
+      background: var(--lg-bg);
+      -webkit-backdrop-filter: saturate(195%) blur(22px);
+      backdrop-filter: saturate(195%) blur(22px);
+      border-bottom: 1px solid var(--lg-outline);
       padding: 12px clamp(14px, 3vw, 32px);
     }
     .search-drawer-inner {
@@ -676,10 +712,21 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 0 14px;
-      height: 40px;
+      background: var(--lg-bg-strong);
+      border-radius: 999px;
+      padding: 0 16px;
+      height: 42px;
+      border: 1px solid var(--lg-outline);
+      box-shadow: var(--lg-specular), var(--lg-shadow);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .search-drawer-inner:focus-within {
+      border-color: rgba(0, 113, 227, 0.45);
+      box-shadow: var(--lg-specular), 0 0 0 3px rgba(0, 113, 227, 0.14), var(--lg-shadow);
+    }
+    html[data-theme="dark"] .search-drawer-inner:focus-within {
+      border-color: rgba(41, 151, 255, 0.52);
+      box-shadow: var(--lg-specular), 0 0 0 3px rgba(41, 151, 255, 0.18), var(--lg-shadow);
     }
     .search-drawer-inner svg { color: var(--text-3); flex-shrink: 0; }
     .search-field {
@@ -707,8 +754,15 @@
       margin-bottom: 16px;
       padding: 3px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: var(--lg-track);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid var(--lg-outline);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
       -webkit-tap-highlight-color: transparent;
+    }
+    html[data-theme="dark"] .mobile-segmented {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
     }
     .mobile-segmented .seg-thumb {
       position: absolute;
@@ -717,8 +771,10 @@
       bottom: 3px;
       width: calc(50% - 3px);
       border-radius: 999px;
-      background: var(--pill-active-bg);
-      box-shadow: var(--pill-active-shadow);
+      background: var(--lg-thumb);
+      -webkit-backdrop-filter: saturate(190%) blur(16px);
+      backdrop-filter: saturate(190%) blur(16px);
+      box-shadow: var(--lg-thumb-shadow);
       transform: translateX(0);
       transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
       will-change: transform;
@@ -837,13 +893,19 @@
     .apple-btn-primary { background: #0071e3; color: #ffffff; }
     .apple-btn-primary:hover { background: #0077ed; }
     .apple-btn-glass {
-      background: rgba(255, 255, 255, 0.22);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      backdrop-filter: blur(18px) saturate(180%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      backdrop-filter: blur(20px) saturate(190%);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.16);
     }
-    .apple-btn-glass:hover { background: rgba(255, 255, 255, 0.32); }
+    html.has-lg-svg .apple-btn-glass {
+      backdrop-filter: url(#liquid-glass-lens) saturate(190%) blur(14px);
+    }
+    .apple-btn-glass:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.22) 100%);
+    }
 
     /* 分区标题栏 */
     .section-head {
@@ -874,19 +936,23 @@
       appearance: none;
       -webkit-appearance: none;
       height: 32px;
-      line-height: 32px;
+      line-height: 30px;
       padding: 0 28px 0 14px;
       border-radius: 999px;
-      border: 0;
-      background-color: var(--surface-2);
+      border: 1px solid var(--lg-outline);
+      background-color: var(--lg-bg-strong);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 10px center;
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+      box-shadow: var(--lg-specular), 0 2px 8px rgba(0, 0, 0, 0.04);
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
       outline: none;
       cursor: pointer;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     html[data-theme="dark"] .apple-select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
@@ -900,8 +966,15 @@
       grid-template-columns: 1fr 1fr;
       padding: 3px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: var(--lg-track);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid var(--lg-outline);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
       -webkit-tap-highlight-color: transparent;
+    }
+    html[data-theme="dark"] .seg-control {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
     }
     .seg-control .seg-thumb {
       position: absolute;
@@ -910,8 +983,8 @@
       bottom: 3px;
       width: calc(50% - 3px);
       border-radius: 999px;
-      background: var(--pill-active-bg);
-      box-shadow: var(--pill-active-shadow);
+      background: var(--lg-thumb);
+      box-shadow: var(--lg-thumb-shadow);
       transform: translateX(0);
       transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
       will-change: transform;
@@ -1098,14 +1171,15 @@
 
     .pswp__counter {
       height: 36px !important;
-      line-height: 36px !important;
+      line-height: 34px !important;
       margin: 0 auto 0 0 !important;
       padding: 0 14px !important;
       border-radius: 999px;
-      background: var(--glass-bg) !important;
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border);
+      background: var(--lg-bg) !important;
+      -webkit-backdrop-filter: saturate(195%) blur(22px);
+      backdrop-filter: saturate(195%) blur(22px);
+      border: 1px solid var(--lg-outline);
+      box-shadow: var(--lg-specular), var(--lg-shadow);
       color: var(--text) !important;
       font-size: 12.5px !important;
       font-weight: 500 !important;
@@ -1119,16 +1193,21 @@
       height: 36px !important;
       margin: 0 !important;
       border-radius: 50% !important;
-      background: var(--glass-bg) !important;
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      backdrop-filter: saturate(180%) blur(22px);
-      border: 1px solid var(--glass-border) !important;
+      background: var(--lg-bg) !important;
+      -webkit-backdrop-filter: saturate(195%) blur(22px);
+      backdrop-filter: saturate(195%) blur(22px);
+      border: 1px solid var(--lg-outline) !important;
+      box-shadow: var(--lg-specular), var(--lg-shadow);
       color: var(--text) !important;
       opacity: 1 !important;
       display: inline-flex !important;
       align-items: center;
       justify-content: center;
       transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+    html.has-lg-svg .pswp__counter,
+    html.has-lg-svg .pswp__button:not(.pswp__button--download) {
+      backdrop-filter: url(#liquid-glass-lens) saturate(195%) blur(16px);
     }
     .pswp__button:hover { background: var(--glass-hover) !important; }
     .pswp__button:active { transform: scale(0.92); }
@@ -1860,6 +1939,16 @@
   </style>
 </head>
 <body>
+  <!-- 轻量内联 SVG 液态玻璃边缘折射滤镜（仅 Chromium 通过 html.has-lg-svg 启用，零外部依赖） -->
+  <svg width="0" height="0" style="position:fixed;left:-9999px;pointer-events:none;" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-glass-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.018" numOctaves="2" seed="3" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.2" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   <!-- 首屏页面骨架屏（1:1 对齐真实布局） -->
   <div class="page-skeleton" aria-hidden="true">
     <div class="skel-nav">
